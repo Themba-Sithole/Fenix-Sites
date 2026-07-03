@@ -57,8 +57,10 @@ function formatZAR(amount: number) {
   }).format(amount);
 }
 
+const BOSS_EMAIL = "tjsgamerspro1@gmail.com";
+
 export function AdminDashboardPage() {
-  const { hasRole } = useAuth();
+  const { hasRole, user, profile } = useAuth();
   const {
     projects,
     clients,
@@ -121,6 +123,13 @@ export function AdminDashboardPage() {
     [hasRole]
   );
 
+  const welcomeName = useMemo(() => {
+    if (user?.email?.toLowerCase() === BOSS_EMAIL) {
+      return profile?.full_name ?? "Themba Sithole";
+    }
+    return "boss";
+  }, [user?.email, profile?.full_name]);
+
   const today = useMemo(
     () =>
       new Date().toLocaleDateString("en-ZA", {
@@ -154,7 +163,7 @@ export function AdminDashboardPage() {
           <div className="min-w-0 space-y-1.5">
             <p className="text-[#d4a017] text-[11px] uppercase tracking-[0.2em] font-medium">Overview</p>
             <h1 className="admin-heading text-white">
-              Welcome back <span className="admin-gold-text">boss</span>
+              Welcome back <span className="admin-gold-text">{welcomeName}</span>
             </h1>
             <p className="text-gray-500 text-sm">{today}</p>
           </div>
