@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { useFinance } from "../../hooks/useFinance";
 import { useClients } from "../../hooks/useClients";
+import { useProjects } from "../../hooks/useProjects";
 import type { FinanceRecordInsert, FinanceType, FinanceStatus } from "../../lib/types/database";
 import { Card } from "../../components/ui/card";
 import { AdminPageHeader, AdminPage, AdminSpinner, AdminTableWrap, adminCardClass, adminBtnPrimaryClass, adminFieldClass } from "../../components/admin/AdminFormField";
@@ -76,6 +77,7 @@ function formatZAR(amount: number) {
 export function AdminFinancePage() {
   const { records, loading, stats, createRecord, updateRecord, deleteRecord } = useFinance();
   const { clients } = useClients();
+  const { projects } = useProjects({ admin: true });
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState<FinanceRecordInsert>(emptyForm);
   const [saving, setSaving] = useState(false);
@@ -88,6 +90,7 @@ export function AdminFinancePage() {
         ...form,
         amount: Number(form.amount),
         client_id: form.client_id || null,
+        project_id: form.project_id || null,
         notes: form.notes || null,
         due_date: form.due_date || null,
       });
@@ -175,6 +178,27 @@ export function AdminFinancePage() {
                     {clients.map((c) => (
                       <SelectItem key={c.id} value={c.id}>
                         {c.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2 span-full">
+                <Label className="text-gray-300">Project</Label>
+                <Select
+                  value={form.project_id ?? "none"}
+                  onValueChange={(v) =>
+                    setForm({ ...form, project_id: v === "none" ? null : v })
+                  }
+                >
+                  <SelectTrigger className={adminFieldClass}>
+                    <SelectValue placeholder="Select project" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">None</SelectItem>
+                    {projects.map((p) => (
+                      <SelectItem key={p.id} value={p.id}>
+                        {p.title}
                       </SelectItem>
                     ))}
                   </SelectContent>

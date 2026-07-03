@@ -9,6 +9,14 @@ import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
 import { Switch } from "../../components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../components/ui/tabs";
+import {
+  AdminPage,
+  AdminPageHeader,
+  adminCardClass,
+  adminFieldClass,
+  adminBtnPrimaryClass,
+  adminSwitchClass,
+} from "../../components/admin/AdminFormField";
 
 const defaultSettings: UserSettings = {
   email_notifications: true,
@@ -101,11 +109,11 @@ export function AdminSettingsPage() {
   };
 
   return (
-    <div className="space-y-6 max-w-3xl">
-      <div>
-        <h1 className="text-white text-2xl font-semibold mb-1">Settings</h1>
-        <p className="text-gray-500 text-sm">Manage your account, security, and agency preferences</p>
-      </div>
+    <AdminPage className="max-w-3xl">
+      <AdminPageHeader
+        title="Settings"
+        description="Manage your account, security, and agency preferences"
+      />
 
       {message && (
         <div
@@ -115,13 +123,13 @@ export function AdminSettingsPage() {
               : "bg-red-500/10 border border-red-500/20 text-red-300"
           }`}
         >
-          {message.type === "success" ? <Check className="w-4 h-4" /> : null}
+          {message.type === "success" ? <Check className="w-4 h-4 shrink-0" /> : null}
           {message.text}
         </div>
       )}
 
       <Tabs defaultValue="profile" className="space-y-6">
-        <TabsList className="bg-white/[0.03] border border-white/[0.06] p-1 h-auto flex-wrap">
+        <TabsList className="admin-settings-tabs">
           <TabsTrigger value="profile" className="data-[state=active]:bg-white/10 text-gray-400 data-[state=active]:text-white rounded-lg gap-2">
             <User className="w-3.5 h-3.5" /> Profile
           </TabsTrigger>
@@ -139,38 +147,34 @@ export function AdminSettingsPage() {
         </TabsList>
 
         <TabsContent value="profile">
-          <Card className="bg-white/[0.02] border-white/[0.06] p-6 rounded-2xl space-y-5">
-            <div>
+          <Card className={`${adminCardClass} p-6 space-y-5`}>
+            <div className="space-y-2">
               <Label className="text-gray-300">Full Name</Label>
               <Input
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Your display name"
-                className="mt-1.5 bg-white/5 border-white/10 text-white"
+                className={adminFieldClass}
               />
             </div>
-            <div>
+            <div className="space-y-2">
               <Label className="text-gray-300">Email</Label>
               <Input
                 value={user?.email ?? ""}
                 disabled
-                className="mt-1.5 bg-white/[0.02] border-white/10 text-gray-500"
+                className="bg-white/[0.02] border-white/10 text-gray-500"
               />
-              <p className="text-gray-600 text-xs mt-1">Email is managed through your account provider.</p>
+              <p className="text-gray-600 text-xs">Email is managed through your account provider.</p>
             </div>
-            <div>
+            <div className="space-y-2">
               <Label className="text-gray-300">Role</Label>
               <Input
                 value={profile?.role?.replace("_", " ") ?? ""}
                 disabled
-                className="mt-1.5 bg-white/[0.02] border-white/10 text-gray-500 capitalize"
+                className="bg-white/[0.02] border-white/10 text-gray-500 capitalize"
               />
             </div>
-            <Button
-              onClick={saveProfile}
-              disabled={saving}
-              className="bg-gradient-to-r from-[#cd3f2c] to-[#db7d30] rounded-xl"
-            >
+            <Button onClick={saveProfile} disabled={saving} className={adminBtnPrimaryClass}>
               <Save className="w-4 h-4 mr-2" />
               {saving ? "Saving…" : "Save Profile"}
             </Button>
@@ -178,39 +182,39 @@ export function AdminSettingsPage() {
         </TabsContent>
 
         <TabsContent value="security">
-          <Card className="bg-white/[0.02] border-white/[0.06] p-6 rounded-2xl space-y-5">
-            <div>
+          <Card className={`${adminCardClass} p-6 space-y-5`}>
+            <div className="space-y-2">
               <Label className="text-gray-300">Current Password</Label>
               <Input
                 type="password"
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
-                className="mt-1.5 bg-white/5 border-white/10 text-white"
+                className={adminFieldClass}
               />
             </div>
-            <div>
+            <div className="space-y-2">
               <Label className="text-gray-300">New Password</Label>
               <Input
                 type="password"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 minLength={8}
-                className="mt-1.5 bg-white/5 border-white/10 text-white"
+                className={adminFieldClass}
               />
             </div>
-            <div>
+            <div className="space-y-2">
               <Label className="text-gray-300">Confirm New Password</Label>
               <Input
                 type="password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="mt-1.5 bg-white/5 border-white/10 text-white"
+                className={adminFieldClass}
               />
             </div>
             <Button
               onClick={changePassword}
               disabled={saving || !newPassword}
-              className="bg-gradient-to-r from-[#cd3f2c] to-[#db7d30] rounded-xl"
+              className={adminBtnPrimaryClass}
             >
               <Lock className="w-4 h-4 mr-2" />
               {saving ? "Updating…" : "Update Password"}
@@ -219,32 +223,32 @@ export function AdminSettingsPage() {
         </TabsContent>
 
         <TabsContent value="notifications">
-          <Card className="bg-white/[0.02] border-white/[0.06] p-6 rounded-2xl space-y-6">
-            <div className="flex items-center justify-between">
+          <Card className={`${adminCardClass} p-6 space-y-6`}>
+            <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="text-white text-sm font-medium">Email notifications</p>
-                <p className="text-gray-600 text-xs mt-0.5">Get notified about new inquiries</p>
+                <p className="text-white text-sm font-medium">In-app inquiry alerts</p>
+                <p className="text-gray-600 text-xs mt-0.5">
+                  Show badge counts for new inquiries in the sidebar and header bell
+                </p>
               </div>
               <Switch
                 checked={settings.email_notifications ?? true}
                 onCheckedChange={(v) => updateSetting("email_notifications", v)}
+                className={adminSwitchClass}
               />
             </div>
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-4">
               <div>
                 <p className="text-white text-sm font-medium">Compact sidebar</p>
-                <p className="text-gray-600 text-xs mt-0.5">Use a narrower navigation sidebar</p>
+                <p className="text-gray-600 text-xs mt-0.5">Use a narrower icon-only navigation sidebar</p>
               </div>
               <Switch
                 checked={settings.compact_sidebar ?? false}
                 onCheckedChange={(v) => updateSetting("compact_sidebar", v)}
+                className={adminSwitchClass}
               />
             </div>
-            <Button
-              onClick={saveProfile}
-              disabled={saving}
-              className="bg-gradient-to-r from-[#cd3f2c] to-[#db7d30] rounded-xl"
-            >
+            <Button onClick={saveProfile} disabled={saving} className={adminBtnPrimaryClass}>
               <Save className="w-4 h-4 mr-2" />
               Save Preferences
             </Button>
@@ -253,46 +257,42 @@ export function AdminSettingsPage() {
 
         {hasRole("super_admin", "admin") && (
           <TabsContent value="agency">
-            <Card className="bg-white/[0.02] border-white/[0.06] p-6 rounded-2xl space-y-5">
-              <div>
+            <Card className={`${adminCardClass} p-6 space-y-5`}>
+              <div className="space-y-2">
                 <Label className="text-gray-300">Agency Name</Label>
                 <Input
                   value={settings.agency_name ?? ""}
                   onChange={(e) => updateSetting("agency_name", e.target.value)}
-                  className="mt-1.5 bg-white/5 border-white/10 text-white"
+                  className={adminFieldClass}
                 />
               </div>
-              <div>
+              <div className="space-y-2">
                 <Label className="text-gray-300">Contact Email</Label>
                 <Input
                   type="email"
                   value={settings.agency_email ?? ""}
                   onChange={(e) => updateSetting("agency_email", e.target.value)}
-                  className="mt-1.5 bg-white/5 border-white/10 text-white"
+                  className={adminFieldClass}
                 />
               </div>
-              <div>
+              <div className="space-y-2">
                 <Label className="text-gray-300">Phone</Label>
                 <Input
                   value={settings.agency_phone ?? ""}
                   onChange={(e) => updateSetting("agency_phone", e.target.value)}
                   placeholder="+27 …"
-                  className="mt-1.5 bg-white/5 border-white/10 text-white"
+                  className={adminFieldClass}
                 />
               </div>
-              <div>
+              <div className="space-y-2">
                 <Label className="text-gray-300">Default Currency</Label>
                 <Input
                   value={settings.default_currency ?? "ZAR"}
                   onChange={(e) => updateSetting("default_currency", e.target.value)}
-                  className="mt-1.5 bg-white/5 border-white/10 text-white max-w-[120px]"
+                  className={`${adminFieldClass} max-w-[120px]`}
                 />
               </div>
-              <Button
-                onClick={saveProfile}
-                disabled={saving}
-                className="bg-gradient-to-r from-[#cd3f2c] to-[#db7d30] rounded-xl"
-              >
+              <Button onClick={saveProfile} disabled={saving} className={adminBtnPrimaryClass}>
                 <Save className="w-4 h-4 mr-2" />
                 Save Agency Settings
               </Button>
@@ -300,6 +300,6 @@ export function AdminSettingsPage() {
           </TabsContent>
         )}
       </Tabs>
-    </div>
+    </AdminPage>
   );
 }

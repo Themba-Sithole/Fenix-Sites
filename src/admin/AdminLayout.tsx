@@ -64,18 +64,28 @@ const pageTitles: Record<string, string> = {
   "/admin/settings": "Settings",
 };
 
-function SidebarBrand() {
+function SidebarBrand({ compact }: { compact?: boolean }) {
   return (
     <div className="admin-sidebar-brand">
       <img src="/fenix-logo.png" alt="Fenix Sites" className="admin-logo" />
-      <p className="text-[#d4a017] text-[8px] uppercase tracking-[0.22em] font-medium mt-2">
-        Command Center
-      </p>
+      {!compact && (
+        <p className="admin-sidebar-brand-text text-[#d4a017] text-[8px] uppercase tracking-[0.22em] font-medium mt-2">
+          Command Center
+        </p>
+      )}
     </div>
   );
 }
 
-function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+function SidebarNav({
+  onNavigate,
+  compact,
+  showInquiryBadges,
+}: {
+  onNavigate?: () => void;
+  compact?: boolean;
+  showInquiryBadges: boolean;
+}) {
   const { hasRole } = useAuth();
   const { newInquiryCount } = useAdminData();
 
@@ -85,9 +95,11 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <nav className="flex-1 min-h-0 px-2.5 py-2 overflow-y-auto overflow-x-hidden">
-      <p className="px-2.5 pb-2 pt-1 text-[10px] uppercase tracking-[0.18em] text-gray-600 font-medium">
-        Menu
-      </p>
+      {!compact && (
+        <p className="admin-sidebar-menu-label px-2.5 pb-2 pt-1 text-[10px] uppercase tracking-[0.18em] text-gray-600 font-medium">
+          Menu
+        </p>
+      )}
       <div className="space-y-0.5">
         {visibleNav.map(({ to, label, icon: Icon, end, badge }) => (
           <NavLink
@@ -95,14 +107,15 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
             to={to}
             end={end}
             onClick={onNavigate}
+            title={compact ? label : undefined}
             className={({ isActive }) => `admin-nav-link ${isActive ? "active" : ""}`}
           >
             <span className="flex items-center gap-2.5 min-w-0 flex-1">
               <Icon className="admin-nav-icon" />
-              <span className="truncate">{label}</span>
+              <span className="admin-nav-label truncate">{label}</span>
             </span>
-            {badge && newInquiryCount > 0 && (
-              <Badge className="admin-badge-gold border-0 text-[10px] h-5 min-w-5 px-1.5 shrink-0 ml-1">
+            {badge && showInquiryBadges && newInquiryCount > 0 && (
+              <Badge className="admin-nav-badge admin-badge-gold border-0 text-[10px] h-5 min-w-5 px-1.5 shrink-0 ml-1">
                 {newInquiryCount}
               </Badge>
             )}
@@ -113,12 +126,12 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-function SidebarFooter({ onSignOut }: { onSignOut: () => void }) {
+function SidebarFooter({ onSignOut, compact }: { onSignOut: () => void; compact?: boolean }) {
   const { user, profile } = useAuth();
 
   return (
     <div className="shrink-0 p-2.5 border-t border-[rgba(212,160,23,0.1)] space-y-0.5 min-w-0">
-      <div className="px-2.5 py-2.5 rounded-xl bg-[rgba(212,160,23,0.04)] border border-[rgba(212,160,23,0.08)] min-w-0">
+      <div className="admin-sidebar-profile px-2.5 py-2.5 rounded-xl bg-[rgba(212,160,23,0.04)] border border-[rgba(212,160,23,0.08)] min-w-0">
         <p className="text-white text-xs font-medium truncate">
           {profile?.full_name ?? user?.email?.split("@")[0]}
         </p>
@@ -131,29 +144,33 @@ function SidebarFooter({ onSignOut }: { onSignOut: () => void }) {
         href="/"
         target="_blank"
         rel="noopener noreferrer"
-        className="flex items-center gap-2 text-xs text-gray-500 hover:text-[#f6c34f] px-2.5 py-2 rounded-xl hover:bg-[rgba(212,160,23,0.04)] transition-colors"
+        title="View Website"
+        className="admin-sidebar-footer-link flex items-center gap-2 text-xs text-gray-500 hover:text-[#f6c34f] px-2.5 py-2 rounded-xl hover:bg-[rgba(212,160,23,0.04)] transition-colors"
       >
         <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-        View Website
+        <span className="admin-sidebar-footer-text">View Website</span>
       </a>
       <Button
         type="button"
         variant="ghost"
         size="sm"
-        className="w-full justify-start text-gray-500 hover:text-[#f6c34f] hover:bg-[rgba(212,160,23,0.04)] rounded-xl h-9"
+        title="Sign Out"
+        className="admin-sidebar-signout w-full justify-start text-gray-500 hover:text-[#f6c34f] hover:bg-[rgba(212,160,23,0.04)] rounded-xl h-9"
         onClick={onSignOut}
       >
         <LogOut className="w-3.5 h-3.5 mr-2 shrink-0" />
-        Sign Out
+        <span className="admin-sidebar-footer-text">Sign Out</span>
       </Button>
     </div>
   );
 }
 
 function AdminShell() {
-  const { signOut, hasRole } = useAuth();
+  const { signOut, hasRole, profile } = useAuth();
   const { refreshing, refetch, newInquiryCount } = useAdminData();
   const canViewInquiries = hasRole("super_admin", "admin", "editor");
+  const compactSidebar = profile?.settings?.compact_sidebar ?? false;
+  const showInquiryBadges = profile?.settings?.email_notifications !== false;
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -182,11 +199,11 @@ function AdminShell() {
 
   return (
     <div className="admin-shell">
-      <aside className="admin-sidebar">
+      <aside className={`admin-sidebar${compactSidebar ? " admin-sidebar--compact" : ""}`}>
         <div className="admin-sidebar-glow" />
-        <SidebarBrand />
-        <SidebarNav />
-        <SidebarFooter onSignOut={() => void handleSignOut()} />
+        <SidebarBrand compact={compactSidebar} />
+        <SidebarNav compact={compactSidebar} showInquiryBadges={showInquiryBadges} />
+        <SidebarFooter onSignOut={() => void handleSignOut()} compact={compactSidebar} />
       </aside>
 
       <div className="admin-main-column">
@@ -202,10 +219,10 @@ function AdminShell() {
                 <Menu className="w-5 h-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="admin-sidebar p-0 flex flex-col w-[min(18rem,85vw)]">
-              <SidebarBrand />
-              <SidebarNav onNavigate={() => setMobileOpen(false)} />
-              <SidebarFooter onSignOut={() => void handleSignOut()} />
+            <SheetContent side="left" className={`admin-sidebar p-0 flex flex-col w-[min(18rem,85vw)]${compactSidebar ? " admin-sidebar--compact" : ""}`}>
+              <SidebarBrand compact={compactSidebar} />
+              <SidebarNav onNavigate={() => setMobileOpen(false)} compact={compactSidebar} showInquiryBadges={showInquiryBadges} />
+              <SidebarFooter onSignOut={() => void handleSignOut()} compact={compactSidebar} />
             </SheetContent>
           </Sheet>
 
@@ -237,7 +254,7 @@ function AdminShell() {
                 >
                   <Bell className="w-4 h-4" />
                 </Button>
-                {newInquiryCount > 0 && (
+                {showInquiryBadges && newInquiryCount > 0 && (
                   <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-[#d4a017] rounded-full text-[9px] text-black flex items-center justify-center font-bold">
                     {newInquiryCount > 9 ? "9+" : newInquiryCount}
                   </span>

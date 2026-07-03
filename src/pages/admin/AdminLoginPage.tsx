@@ -104,7 +104,7 @@ export function AdminLoginPage() {
           <Button
             type="submit"
             disabled={loading || !isSupabaseConfigured}
-            className="w-full admin-btn-primary h-11"
+            className="admin-btn-full admin-btn-primary"
           >
             <Lock className="w-4 h-4 mr-2" />
             {loading ? "Signing in…" : "Sign In"}

@@ -1,7 +1,7 @@
 import { useMemo, useState, memo } from "react";
 import { Plus } from "lucide-react";
 import { useCategories } from "../../hooks/useCategories";
-import { adminFieldClass } from "./AdminFormField";
+import { adminFieldClass, adminBtnPrimaryClass, adminBtnOutlineClass } from "./AdminFormField";
 import { Input } from "../ui/input";
 import {
   Select,
@@ -88,7 +88,7 @@ export const CategoryCombobox = memo(function CategoryCombobox({
           type="button"
           onClick={() => void handleApplyCustom()}
           disabled={saving || !customName.trim()}
-          className="shrink-0 bg-gradient-to-r from-[#cd3f2c] to-[#db7d30]"
+          className={`shrink-0 ${adminBtnPrimaryClass}`}
         >
           {saving ? "…" : "Add"}
         </Button>
@@ -96,7 +96,7 @@ export const CategoryCombobox = memo(function CategoryCombobox({
           type="button"
           variant="outline"
           onClick={() => setCustomMode(false)}
-          className="shrink-0 border-white/10 text-gray-300"
+          className={`shrink-0 ${adminBtnOutlineClass}`}
         >
           Cancel
         </Button>
@@ -109,13 +109,13 @@ export const CategoryCombobox = memo(function CategoryCombobox({
       <SelectTrigger className={`${adminFieldClass} ${className ?? ""}`}>
         <SelectValue placeholder={loading ? "Loading…" : "Select category…"} />
       </SelectTrigger>
-      <SelectContent className="z-[200] bg-gray-900 border-white/10">
+      <SelectContent>
         {categoryNames.map((name) => (
-          <SelectItem key={name} value={name} className="text-white">
+          <SelectItem key={name} value={name}>
             {name}
           </SelectItem>
         ))}
-        <SelectItem value={CUSTOM_VALUE} className="text-[#edcca5]">
+        <SelectItem value={CUSTOM_VALUE} className="text-[#f6c34f]">
           <span className="flex items-center gap-2">
             <Plus className="w-3.5 h-3.5" />
             Add new category…

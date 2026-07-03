@@ -125,9 +125,9 @@ export function AdminDashboardPage() {
 
   const welcomeName = useMemo(() => {
     if (user?.email?.toLowerCase() === BOSS_EMAIL) {
-      return profile?.full_name ?? "Themba Sithole";
+      return "boss";
     }
-    return "boss";
+    return profile?.full_name ?? user?.email?.split("@")[0] ?? "Admin";
   }, [user?.email, profile?.full_name]);
 
   const today = useMemo(

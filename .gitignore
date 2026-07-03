@@ -38,3 +38,6 @@ lerna-debug.log*
 # Vercel
 .vercel
 
+# Local scratch files
+invoice-fenixsites-website.html
+

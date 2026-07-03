@@ -24,9 +24,19 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "../../components/ui/alert-dialog";
+import {
+  AdminPage,
+  AdminPageHeader,
+  AdminSpinner,
+  AdminToolbar,
+  adminCardClass,
+  adminFieldClass,
+  adminBtnPrimaryClass,
+  adminBtnOutlineClass,
+} from "../../components/admin/AdminFormField";
 
 const statusColors: Record<InquiryStatus, string> = {
-  new: "bg-[#cd3f2c]/20 text-[#edcca5]",
+  new: "bg-[rgba(212,160,23,0.2)] text-[#f6c34f]",
   read: "bg-blue-500/20 text-blue-300",
   replied: "bg-emerald-500/20 text-emerald-300",
   archived: "bg-gray-500/20 text-gray-400",
@@ -64,53 +74,47 @@ export function AdminInquiriesPage() {
     setSelected(null);
   };
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <div className="w-8 h-8 border-2 border-[#db7d30] border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
-  }
+  if (loading) return <AdminSpinner />;
 
   return (
-    <div>
-      <div className="mb-8">
-        <h1 className="text-white text-2xl font-semibold mb-1">Inquiries</h1>
-        <p className="text-gray-500 text-sm">Contact form submissions from your website</p>
-      </div>
+    <AdminPage>
+      <AdminPageHeader
+        title="Inquiries"
+        description="Contact form submissions from your website"
+      />
 
-      <div className="flex flex-col sm:flex-row gap-3 mb-6">
+      <AdminToolbar>
         <Input
           placeholder="Search by name, email, service…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="bg-white/5 border-white/10 text-white max-w-sm"
+          className={`${adminFieldClass} admin-toolbar-search`}
         />
         <Select value={filter} onValueChange={(v) => setFilter(v as InquiryStatus | "all")}>
-          <SelectTrigger className="w-40 bg-white/5 border-white/10 text-white">
+          <SelectTrigger className={`${adminFieldClass} w-full sm:w-40`}>
             <SelectValue />
           </SelectTrigger>
-          <SelectContent className="bg-gray-900 border-white/10">
+          <SelectContent>
             {["all", "new", "read", "replied", "archived"].map((s) => (
-              <SelectItem key={s} value={s} className="capitalize text-white">
+              <SelectItem key={s} value={s} className="capitalize">
                 {s === "all" ? "All status" : s}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
-      </div>
+      </AdminToolbar>
 
       {filtered.length === 0 ? (
-        <Card className="bg-white/[0.03] border-white/10 p-12 text-center">
+        <Card className={`${adminCardClass} p-12 text-center`}>
           <p className="text-gray-500">No inquiries match your filters.</p>
         </Card>
       ) : (
-        <div className="grid lg:grid-cols-2 gap-4">
+        <div className="admin-inquiries-grid">
           {filtered.map((inq) => (
             <Card
               key={inq.id}
-              className={`bg-white/[0.03] border-white/10 p-5 cursor-pointer hover:border-[#db7d30]/30 transition-colors ${
-                selected?.id === inq.id ? "border-[#db7d30]/50" : ""
+              className={`${adminCardClass} p-5 cursor-pointer transition-colors hover:border-[rgba(212,160,23,0.25)] ${
+                selected?.id === inq.id ? "border-[rgba(212,160,23,0.45)]" : ""
               }`}
               onClick={() => {
                 setSelected(inq);
@@ -118,11 +122,11 @@ export function AdminInquiriesPage() {
               }}
             >
               <div className="flex items-start justify-between gap-3 mb-3">
-                <div>
-                  <p className="text-white font-medium">{inq.name}</p>
-                  <p className="text-gray-500 text-sm">{inq.email}</p>
+                <div className="min-w-0">
+                  <p className="text-white font-medium truncate">{inq.name}</p>
+                  <p className="text-gray-500 text-sm truncate">{inq.email}</p>
                 </div>
-                <Badge className={`border-0 text-xs capitalize ${statusColors[inq.status]}`}>
+                <Badge className={`border-0 text-xs capitalize shrink-0 ${statusColors[inq.status]}`}>
                   {inq.status}
                 </Badge>
               </div>
@@ -137,28 +141,27 @@ export function AdminInquiriesPage() {
         </div>
       )}
 
-      {/* Detail panel */}
       {selected && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <Card className="w-full max-w-lg bg-gray-900 border-white/10 p-6 max-h-[85vh] overflow-y-auto">
-            <div className="flex items-start justify-between mb-4">
-              <div>
-                <h2 className="text-white text-lg font-semibold">{selected.name}</h2>
+          <Card className={`w-full max-w-lg ${adminCardClass} p-6 max-h-[85vh] overflow-y-auto`}>
+            <div className="flex items-start justify-between mb-4 gap-3">
+              <div className="min-w-0">
+                <h2 className="text-white text-lg font-semibold truncate">{selected.name}</h2>
                 <p className="text-gray-500 text-sm">{new Date(selected.created_at).toLocaleString()}</p>
               </div>
-              <Button variant="ghost" size="sm" className="text-gray-400" onClick={() => setSelected(null)}>
+              <Button variant="ghost" size="sm" className="text-gray-400 shrink-0" onClick={() => setSelected(null)}>
                 ✕
               </Button>
             </div>
 
             <div className="space-y-3 mb-6 text-sm">
-              <div className="flex items-center gap-2 text-gray-300">
-                <Mail className="w-4 h-4 text-[#db7d30]" />
-                <a href={`mailto:${selected.email}`} className="hover:text-white">{selected.email}</a>
+              <div className="flex items-center gap-2 text-gray-300 min-w-0">
+                <Mail className="w-4 h-4 text-[#d4a017] shrink-0" />
+                <a href={`mailto:${selected.email}`} className="hover:text-white truncate">{selected.email}</a>
               </div>
               {selected.phone && (
                 <div className="flex items-center gap-2 text-gray-300">
-                  <Phone className="w-4 h-4 text-[#db7d30]" />
+                  <Phone className="w-4 h-4 text-[#d4a017] shrink-0" />
                   {selected.phone}
                 </div>
               )}
@@ -168,20 +171,20 @@ export function AdminInquiriesPage() {
             </div>
 
             <div className="flex flex-wrap gap-2">
-              <Button size="sm" className="bg-gradient-to-r from-[#cd3f2c] to-[#db7d30]" onClick={() => handleConvertToClient(selected)}>
+              <Button size="sm" className={adminBtnPrimaryClass} onClick={() => handleConvertToClient(selected)}>
                 <UserPlus className="w-4 h-4 mr-1" />
                 Convert to Client
               </Button>
-              <Button size="sm" variant="outline" className="border-white/10 text-gray-300" onClick={() => updateInquiry(selected.id, "replied")}>
+              <Button size="sm" variant="outline" className={adminBtnOutlineClass} onClick={() => updateInquiry(selected.id, "replied")}>
                 <Check className="w-4 h-4 mr-1" />
                 Mark Replied
               </Button>
-              <Button size="sm" variant="outline" className="border-white/10 text-gray-300" onClick={() => updateInquiry(selected.id, "archived")}>
+              <Button size="sm" variant="outline" className={adminBtnOutlineClass} onClick={() => updateInquiry(selected.id, "archived")}>
                 <Archive className="w-4 h-4 mr-1" />
                 Archive
               </Button>
               <a href={`mailto:${selected.email}`}>
-                <Button size="sm" variant="outline" className="border-white/10 text-gray-300">
+                <Button size="sm" variant="outline" className={adminBtnOutlineClass}>
                   <Eye className="w-4 h-4 mr-1" />
                   Reply via Email
                 </Button>
@@ -218,6 +221,6 @@ export function AdminInquiriesPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </AdminPage>
   );
 }

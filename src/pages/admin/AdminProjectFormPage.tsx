@@ -14,11 +14,15 @@ import { Card } from "../../components/ui/card";
 import { Switch } from "../../components/ui/switch";
 import {
   AdminFormField,
+  AdminPage,
   AdminPageHeader,
+  AdminSpinner,
   adminCardClass,
   adminFieldClass,
   adminSwitchClass,
   adminTextareaClass,
+  adminBtnPrimaryClass,
+  adminBtnOutlineClass,
 } from "../../components/admin/AdminFormField";
 import {
   Select,
@@ -159,19 +163,13 @@ export function AdminProjectFormPage() {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <div className="w-8 h-8 border-2 border-[#db7d30] border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
-  }
+  if (loading) return <AdminSpinner />;
 
   return (
-    <div>
+    <AdminPage>
       <Link
         to="/admin/projects"
-        className="inline-flex items-center gap-2 text-gray-400 hover:text-white text-sm mb-6"
+        className="inline-flex items-center gap-2 text-gray-400 hover:text-[#f6c34f] text-sm -mb-2"
       >
         <ArrowLeft className="w-4 h-4" />
         Back to projects
@@ -194,7 +192,7 @@ export function AdminProjectFormPage() {
               />
             </AdminFormField>
 
-            <div className="grid sm:grid-cols-2 gap-6">
+            <div className="admin-form-grid">
               <AdminFormField label="Category" required>
                 <CategoryCombobox
                   value={form.category}
@@ -212,9 +210,9 @@ export function AdminProjectFormPage() {
                   <SelectTrigger className={adminFieldClass}>
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="z-[200] bg-gray-900 border-white/10">
+                  <SelectContent>
                     {["ecommerce", "webapp", "mobile", "design"].map((f) => (
-                      <SelectItem key={f} value={f} className="capitalize text-white">
+                      <SelectItem key={f} value={f} className="capitalize">
                         {f === "webapp" ? "Web App" : f}
                       </SelectItem>
                     ))}
@@ -247,7 +245,7 @@ export function AdminProjectFormPage() {
                   type="button"
                   onClick={() => fileRef.current?.click()}
                   disabled={uploading}
-                  className="w-full border-2 border-dashed border-white/10 rounded-xl p-6 hover:border-[#db7d30]/40 hover:bg-white/[0.02] transition-colors flex flex-col items-center gap-2 text-gray-400 hover:text-gray-300"
+                  className="admin-upload-zone"
                 >
                   <Upload className="w-6 h-6" />
                   <span className="text-sm">
@@ -256,14 +254,12 @@ export function AdminProjectFormPage() {
                 </button>
 
                 {(previewUrls.length > 0 || images.length > 0) && (
-                  <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
+                  <div className="admin-photo-grid">
                     {images.map((img) => (
                       <div key={img.id} className="relative group aspect-square rounded-lg overflow-hidden bg-white/5">
                         <img src={img.url} alt="" className="w-full h-full object-cover" />
                         {img.is_cover && (
-                          <span className="absolute top-1 left-1 bg-[#db7d30] text-white text-[9px] px-1.5 py-0.5 rounded">
-                            Cover
-                          </span>
+                          <span className="admin-badge-cover">Cover</span>
                         )}
                         <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1">
                           {!img.is_cover && (
@@ -314,7 +310,7 @@ export function AdminProjectFormPage() {
               />
             </AdminFormField>
 
-            <div className="grid sm:grid-cols-2 gap-6">
+            <div className="admin-form-grid">
               <AdminFormField label="Client">
                 <Select
                   value={form.client_id ?? "none"}
@@ -325,10 +321,10 @@ export function AdminProjectFormPage() {
                   <SelectTrigger className={adminFieldClass}>
                     <SelectValue placeholder="Select client" />
                   </SelectTrigger>
-                  <SelectContent className="bg-gray-900 border-white/10">
-                    <SelectItem value="none" className="text-white">None</SelectItem>
+                  <SelectContent>
+                    <SelectItem value="none">None</SelectItem>
                     {clients.map((c) => (
-                      <SelectItem key={c.id} value={c.id} className="text-white">
+                      <SelectItem key={c.id} value={c.id}>
                         {c.name}
                       </SelectItem>
                     ))}
@@ -364,8 +360,8 @@ export function AdminProjectFormPage() {
               </AdminFormField>
             </div>
 
-            <div className="grid sm:grid-cols-2 gap-6">
-              <AdminFormField label="Tags" hint="Comma-separated" className="sm:col-span-2">
+            <div className="admin-form-grid">
+              <AdminFormField label="Tags" hint="Comma-separated" className="span-full">
                 <Input
                   value={tagsInput}
                   onChange={(e) => setTagsInput(e.target.value)}
@@ -419,22 +415,22 @@ export function AdminProjectFormPage() {
 
           {error && <p className="text-red-400 text-sm">{error}</p>}
 
-          <div className="flex gap-3 pt-2">
+          <div className="flex flex-wrap gap-3 pt-2">
             <Button
               type="submit"
               disabled={saving || uploading}
-              className="bg-gradient-to-r from-[#cd3f2c] to-[#db7d30]"
+              className={adminBtnPrimaryClass}
             >
               {saving ? "Saving…" : isEdit ? "Update Project" : "Create Project"}
             </Button>
             <Link to="/admin/projects">
-              <Button type="button" variant="outline" className="border-white/10 text-gray-300">
+              <Button type="button" variant="outline" className={adminBtnOutlineClass}>
                 Cancel
               </Button>
             </Link>
           </div>
         </form>
       </Card>
-    </div>
+    </AdminPage>
   );
 }

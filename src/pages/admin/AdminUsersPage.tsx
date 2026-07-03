@@ -42,7 +42,7 @@ const ROLE_LABELS: Record<UserRole, string> = {
 };
 
 const ROLE_COLORS: Record<UserRole, string> = {
-  super_admin: "bg-[#cd3f2c]/20 text-[#edcca5]",
+  super_admin: "bg-[rgba(212,160,23,0.2)] text-[#f6c34f]",
   admin: "bg-orange-500/20 text-orange-300",
   editor: "bg-blue-500/20 text-blue-300",
   finance: "bg-emerald-500/20 text-emerald-300",
