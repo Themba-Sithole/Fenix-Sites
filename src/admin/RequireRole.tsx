@@ -8,16 +8,12 @@ interface RequireRoleProps {
   fallback?: string;
 }
 
+import { AdminSpinner } from "../components/admin/AdminFormField";
+
 export function RequireRole({ roles, children, fallback = "/admin" }: RequireRoleProps) {
   const { hasRole, loading } = useAuth();
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <div className="w-8 h-8 border-2 border-[#db7d30] border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
-  }
+  if (loading) return <AdminSpinner />;
 
   if (!hasRole(...roles)) {
     return <Navigate to={fallback} replace />;

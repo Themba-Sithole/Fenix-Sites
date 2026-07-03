@@ -2,7 +2,16 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { MessageSquare, Send, Plus, Mail, X } from "lucide-react";
 import { useMessages } from "../../hooks/useMessages";
-import { Card } from "../../components/ui/card";
+import {
+  AdminPage,
+  AdminPageHeader,
+  AdminSpinner,
+  AdminSplitLayout,
+  adminCardClass,
+  adminBtnPrimaryClass,
+  adminFieldClass,
+  adminTextareaClass,
+} from "../../components/admin/AdminFormField";
 import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
@@ -60,136 +69,133 @@ export function AdminMessagesPage() {
     setDialogOpen(false);
   };
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <div className="w-8 h-8 border-2 border-[#db7d30] border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
-  }
+  if (loading) return <AdminSpinner />;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-white text-2xl font-semibold mb-1">Messages</h1>
-          <p className="text-gray-500 text-sm">
+    <AdminPage>
+      <AdminPageHeader
+        title="Notes"
+        description={
+          <>
             Internal notes on client communication. Customer emails arrive in{" "}
-            <Link to="/admin/inquiries" className="text-[#edcca5] hover:text-white">
+            <Link to="/admin/inquiries" className="text-[#d4a017] hover:text-[#f6c34f]">
               Inquiries
             </Link>
             .
-          </p>
-        </div>
-        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogTrigger asChild>
-            <Button className="bg-gradient-to-r from-[#cd3f2c] to-[#db7d30]">
-              <Plus className="w-4 h-4 mr-2" />
-              New Thread
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="bg-gray-900 border-white/10 text-white max-w-md">
-            <DialogHeader>
-              <DialogTitle>Start Internal Thread</DialogTitle>
-            </DialogHeader>
-            <form onSubmit={handleCreate} className="space-y-4">
-              <div>
-                <Label className="text-gray-300">Client / Contact Name *</Label>
-                <Input
-                  value={newConvo.participant_name}
-                  onChange={(e) =>
-                    setNewConvo({ ...newConvo, participant_name: e.target.value })
-                  }
-                  required
-                  className="mt-1 bg-white/5 border-white/10 text-white"
-                />
-              </div>
-              <div>
-                <Label className="text-gray-300">Subject</Label>
-                <Input
-                  value={newConvo.subject}
-                  onChange={(e) => setNewConvo({ ...newConvo, subject: e.target.value })}
-                  placeholder="e.g. Follow-up on website quote"
-                  className="mt-1 bg-white/5 border-white/10 text-white"
-                />
-              </div>
-              <Button type="submit" className="w-full bg-gradient-to-r from-[#cd3f2c] to-[#db7d30]">
-                Create Thread
+          </>
+        }
+        actions={
+          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+            <DialogTrigger asChild>
+              <Button className={adminBtnPrimaryClass}>
+                <Plus className="w-4 h-4 mr-2" />
+                New Thread
               </Button>
-            </form>
-          </DialogContent>
-        </Dialog>
-      </div>
+            </DialogTrigger>
+            <DialogContent className="bg-gray-900 border-[rgba(212,160,23,0.15)] text-white max-w-md">
+              <DialogHeader>
+                <DialogTitle>Start Internal Thread</DialogTitle>
+              </DialogHeader>
+              <form onSubmit={handleCreate} className="space-y-4">
+                <div>
+                  <Label className="text-gray-300">Client / Contact Name *</Label>
+                  <Input
+                    value={newConvo.participant_name}
+                    onChange={(e) =>
+                      setNewConvo({ ...newConvo, participant_name: e.target.value })
+                    }
+                    required
+                    className={`mt-1 ${adminFieldClass}`}
+                  />
+                </div>
+                <div>
+                  <Label className="text-gray-300">Subject</Label>
+                  <Input
+                    value={newConvo.subject}
+                    onChange={(e) => setNewConvo({ ...newConvo, subject: e.target.value })}
+                    placeholder="e.g. Follow-up on website quote"
+                    className={`mt-1 ${adminFieldClass}`}
+                  />
+                </div>
+                <Button type="submit" className={`w-full ${adminBtnPrimaryClass}`}>
+                  Create Thread
+                </Button>
+              </form>
+            </DialogContent>
+          </Dialog>
+        }
+      />
 
-      <Card className="bg-white/[0.02] border-white/[0.06] p-4 rounded-xl flex items-start gap-3">
-        <Mail className="w-4 h-4 text-[#db7d30] shrink-0 mt-0.5" />
-        <p className="text-gray-400 text-sm">
+      <div className={`${adminCardClass} p-4 flex items-start gap-3 min-w-0`}>
+        <Mail className="w-4 h-4 text-[#d4a017] shrink-0 mt-0.5" />
+        <p className="text-gray-400 text-sm leading-relaxed">
           Clients reach you by email through the contact form. Use this page to log follow-ups
           and internal notes — not to send email to customers.
         </p>
-      </Card>
+      </div>
 
-      <div className="grid lg:grid-cols-[320px_1fr] gap-4 h-[calc(100vh-280px)] min-h-[500px]">
-        <Card className="bg-white/[0.03] border-white/10 overflow-hidden flex flex-col">
-          <div className="p-4 border-b border-white/10">
-            <p className="text-gray-400 text-xs uppercase tracking-wider">
-              {conversations.length} threads
-            </p>
-          </div>
-          <ScrollArea className="flex-1">
-            {conversations.length === 0 ? (
-              <p className="text-gray-500 text-sm p-4 text-center">No threads yet</p>
-            ) : (
-              conversations.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => setActiveId(c.id)}
-                  className={`w-full text-left p-4 border-b border-white/5 hover:bg-white/5 transition-colors ${
-                    activeId === c.id ? "bg-[#cd3f2c]/10 border-l-2 border-l-[#db7d30]" : ""
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-1">
-                    <p className="text-white text-sm font-medium truncate">{c.participant_name}</p>
-                    <Badge
-                      className={`border-0 text-[10px] ${
-                        c.status === "open"
-                          ? "bg-emerald-500/20 text-emerald-300"
-                          : "bg-gray-500/20 text-gray-400"
-                      }`}
-                    >
-                      {c.status}
-                    </Badge>
-                  </div>
-                  {c.subject && (
-                    <p className="text-gray-500 text-xs truncate">{c.subject}</p>
-                  )}
-                </button>
-              ))
-            )}
-          </ScrollArea>
-        </Card>
-
-        <Card className="bg-white/[0.03] border-white/10 flex flex-col overflow-hidden">
-          {!active ? (
-            <div className="flex-1 flex flex-col items-center justify-center text-gray-500">
+      <AdminSplitLayout
+        sidebar={
+          <>
+            <div className="shrink-0 px-4 py-3 border-b border-[rgba(212,160,23,0.1)]">
+              <p className="text-gray-400 text-xs uppercase tracking-wider">
+                {conversations.length} threads
+              </p>
+            </div>
+            <ScrollArea className="flex-1 min-h-0">
+              {conversations.length === 0 ? (
+                <p className="text-gray-500 text-sm p-4 text-center">No threads yet</p>
+              ) : (
+                conversations.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => setActiveId(c.id)}
+                    className={`w-full text-left px-4 py-3 border-b border-[rgba(212,160,23,0.06)] hover:bg-[rgba(212,160,23,0.04)] transition-colors min-w-0 ${
+                      activeId === c.id ? "bg-[rgba(212,160,23,0.08)] border-l-2 border-l-[#d4a017]" : ""
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 mb-1 min-w-0">
+                      <p className="text-white text-sm font-medium truncate">{c.participant_name}</p>
+                      <Badge
+                        className={`border-0 text-[10px] shrink-0 ${
+                          c.status === "open"
+                            ? "bg-emerald-500/20 text-emerald-300"
+                            : "bg-gray-500/20 text-gray-400"
+                        }`}
+                      >
+                        {c.status}
+                      </Badge>
+                    </div>
+                    {c.subject && (
+                      <p className="text-gray-500 text-xs truncate">{c.subject}</p>
+                    )}
+                  </button>
+                ))
+              )}
+            </ScrollArea>
+          </>
+        }
+        main={
+          !active ? (
+            <div className="flex-1 flex flex-col items-center justify-center text-gray-500 p-6 text-center">
               <MessageSquare className="w-12 h-12 mb-3 opacity-30" />
               <p>Select a thread or create a new one</p>
             </div>
           ) : (
             <>
-              <div className="p-4 border-b border-white/10 flex items-center justify-between">
-                <div>
-                  <p className="text-white font-medium">{active.participant_name}</p>
+              <div className="shrink-0 px-4 py-3 border-b border-[rgba(212,160,23,0.1)] flex items-start justify-between gap-3 min-w-0">
+                <div className="min-w-0">
+                  <p className="text-white font-medium truncate">{active.participant_name}</p>
                   {active.subject && (
-                    <p className="text-gray-500 text-xs">{active.subject}</p>
+                    <p className="text-gray-500 text-xs truncate">{active.subject}</p>
                   )}
                 </div>
                 {active.status === "open" && (
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="text-gray-400 hover:text-white"
+                    className="text-gray-400 hover:text-[#f6c34f] shrink-0"
                     onClick={() => closeConversation(active.id)}
                   >
                     <X className="w-4 h-4 mr-1" />
@@ -198,7 +204,7 @@ export function AdminMessagesPage() {
                 )}
               </div>
 
-              <ScrollArea className="flex-1 p-4">
+              <ScrollArea className="flex-1 min-h-0 p-4">
                 <div className="space-y-3">
                   {messages.map((m) => (
                     <div
@@ -206,9 +212,9 @@ export function AdminMessagesPage() {
                       className={`flex ${m.is_outbound ? "justify-end" : "justify-start"}`}
                     >
                       <div
-                        className={`max-w-[75%] rounded-2xl px-4 py-2.5 text-sm ${
+                        className={`max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-2.5 text-sm break-words ${
                           m.is_outbound
-                            ? "bg-gradient-to-r from-[#cd3f2c] to-[#db7d30] text-white rounded-br-sm"
+                            ? "admin-btn-primary rounded-br-sm"
                             : "bg-white/10 text-gray-200 rounded-bl-sm"
                         }`}
                       >
@@ -226,13 +232,13 @@ export function AdminMessagesPage() {
               </ScrollArea>
 
               {active.status === "open" && (
-                <div className="p-4 border-t border-white/10 flex gap-2">
+                <div className="shrink-0 p-3 sm:p-4 border-t border-[rgba(212,160,23,0.1)] flex flex-col sm:flex-row gap-2">
                   <Textarea
                     value={newMsg}
                     onChange={(e) => setNewMsg(e.target.value)}
                     placeholder="Add an internal note…"
                     rows={2}
-                    className="bg-white/5 border-white/10 text-white resize-none flex-1"
+                    className={`${adminTextareaClass} resize-none flex-1 min-w-0`}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" && !e.shiftKey) {
                         e.preventDefault();
@@ -243,16 +249,16 @@ export function AdminMessagesPage() {
                   <Button
                     onClick={handleSend}
                     disabled={sending || !newMsg.trim()}
-                    className="bg-gradient-to-r from-[#cd3f2c] to-[#db7d30] self-end"
+                    className={`${adminBtnPrimaryClass} self-end sm:self-auto shrink-0`}
                   >
                     <Send className="w-4 h-4" />
                   </Button>
                 </div>
               )}
             </>
-          )}
-        </Card>
-      </div>
-    </div>
+          )
+        }
+      />
+    </AdminPage>
   );
 }

@@ -1,5 +1,6 @@
 import { useMemo, useCallback } from "react";
 import { Link } from "react-router-dom";
+import { motion } from "motion/react";
 import {
   FolderKanban,
   Users,
@@ -12,6 +13,9 @@ import {
   MessageSquare,
   AlertCircle,
   RefreshCw,
+  DollarSign,
+  Sparkles,
+  ExternalLink,
 } from "lucide-react";
 import { useAdminData } from "../../context/AdminDataContext";
 import { useAuth } from "../../context/AuthContext";
@@ -22,14 +26,27 @@ import {
   DashboardSkeleton,
   AdminEmptyState,
 } from "../../components/admin/AdminWidgets";
-import { AdminPageHeader, AdminSection, adminCardClass } from "../../components/admin/AdminFormField";
+import {
+  AdminPage,
+  AdminSection,
+  adminCardClass,
+  adminBtnOutlineClass,
+  adminBtnPrimaryClass,
+} from "../../components/admin/AdminFormField";
+import { fadeInUp } from "../../lib/motion";
 
 const statusColors: Record<string, string> = {
   lead: "bg-blue-500/20 text-blue-300",
   active: "bg-emerald-500/20 text-emerald-300",
   completed: "bg-purple-500/20 text-purple-300",
   inactive: "bg-gray-500/20 text-gray-400",
-  new: "bg-[#cd3f2c]/20 text-[#edcca5]",
+  new: "bg-[rgba(212,160,23,0.2)] text-[#f6c34f]",
+};
+
+const pipelineColors: Record<string, string> = {
+  Leads: "linear-gradient(90deg, #3b82f6, #60a5fa)",
+  Active: "linear-gradient(90deg, #10b981, #34d399)",
+  Completed: "linear-gradient(90deg, #8b5cf6, #a78bfa)",
 };
 
 function formatZAR(amount: number) {
@@ -77,9 +94,9 @@ export function AdminDashboardPage() {
       drafts,
       featured,
       pipeline: [
-        { label: "Leads", count: leads, color: "bg-blue-500" },
-        { label: "Active", count: activeClients, color: "bg-emerald-500" },
-        { label: "Completed", count: completed, color: "bg-purple-500" },
+        { label: "Leads", count: leads },
+        { label: "Active", count: activeClients },
+        { label: "Completed", count: completed },
       ],
       totalInvoiced,
       pendingFinance,
@@ -94,12 +111,12 @@ export function AdminDashboardPage() {
   const quickActions = useMemo(
     () =>
       [
-        { to: "/admin/projects/new", label: "Add project", roles: ["super_admin", "admin", "editor"] as const },
-        { to: "/admin/clients/new", label: "Add client", roles: ["super_admin", "admin", "editor"] as const },
-        { to: "/admin/inquiries", label: "Review inquiries", roles: ["super_admin", "admin", "editor"] as const },
-        { to: "/admin/messages", label: "Internal notes", roles: ["super_admin", "admin", "editor"] as const },
-        { to: "/admin/finance", label: "Finance", roles: ["super_admin", "admin", "finance"] as const },
-        { to: "/admin/settings", label: "Settings", roles: ["super_admin", "admin", "editor", "finance", "viewer"] as const },
+        { to: "/admin/projects/new", label: "Add project", icon: FolderKanban, roles: ["super_admin", "admin", "editor"] as const },
+        { to: "/admin/clients/new", label: "Add client", icon: Users, roles: ["super_admin", "admin", "editor"] as const },
+        { to: "/admin/inquiries", label: "Review inquiries", icon: Inbox, roles: ["super_admin", "admin", "editor"] as const },
+        { to: "/admin/messages", label: "Internal notes", icon: MessageSquare, roles: ["super_admin", "admin", "editor"] as const },
+        { to: "/admin/finance", label: "Finance", icon: DollarSign, roles: ["super_admin", "admin", "finance"] as const },
+        { to: "/admin/settings", label: "Settings", icon: Sparkles, roles: ["super_admin", "admin", "editor", "finance", "viewer"] as const },
       ].filter((a) => a.roles.some((r) => hasRole(r))),
     [hasRole]
   );
@@ -120,58 +137,61 @@ export function AdminDashboardPage() {
 
   if (loading) return <DashboardSkeleton />;
 
-  const headerActions = (
-    <>
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={handleRefresh}
-        disabled={refreshing}
-        className="border-white/10 text-gray-400 hover:text-white"
-      >
-        <RefreshCw className={`w-4 h-4 mr-2 ${refreshing ? "animate-spin" : ""}`} />
-        Refresh
-      </Button>
-      {canManageContent && (
-        <>
-          <Link to="/admin/projects/new">
-            <Button size="sm" className="bg-gradient-to-r from-[#cd3f2c] to-[#db7d30]">
-              <Plus className="w-4 h-4 mr-1.5" />
-              New Project
-            </Button>
-          </Link>
-          <Link to="/admin/clients/new">
-            <Button size="sm" variant="outline" className="border-white/10 text-gray-300">
-              <Plus className="w-4 h-4 mr-1.5" />
-              New Client
-            </Button>
-          </Link>
-        </>
-      )}
-    </>
-  );
-
   return (
-    <div className="space-y-8">
+    <AdminPage>
       {error && (
-        <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-300 text-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-300 text-sm">
           <AlertCircle className="w-4 h-4 shrink-0" />
-          <span className="flex-1">{error}</span>
-          <Button size="sm" variant="ghost" onClick={handleRefresh} className="text-red-300 hover:text-white h-8">
+          <span className="flex-1 min-w-0">{error}</span>
+          <Button size="sm" variant="ghost" onClick={handleRefresh} className="text-red-300 hover:text-white h-8 shrink-0">
             Retry
           </Button>
         </div>
       )}
 
-      <AdminPageHeader
-        eyebrow="Overview"
-        title={`Welcome back, ${displayName}`}
-        description={today}
-        actions={headerActions}
-      />
+      <motion.div variants={fadeInUp} initial="hidden" animate="visible" className="admin-hero">
+        <div className="admin-hero-glow" />
+        <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="min-w-0 space-y-1.5">
+            <p className="text-[#d4a017] text-[11px] uppercase tracking-[0.2em] font-medium">Overview</p>
+            <h1 className="admin-heading text-white">
+              Welcome back, <span className="admin-gold-text">{displayName}</span>
+            </h1>
+            <p className="text-gray-500 text-sm">{today}</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleRefresh}
+              disabled={refreshing}
+              className={`${adminBtnOutlineClass} h-9`}
+            >
+              <RefreshCw className={`w-4 h-4 mr-2 ${refreshing ? "animate-spin" : ""}`} />
+              Refresh
+            </Button>
+            {canManageContent && (
+              <>
+                <Link to="/admin/projects/new">
+                  <Button size="sm" className={`${adminBtnPrimaryClass} h-9`}>
+                    <Plus className="w-4 h-4 mr-1.5" />
+                    New Project
+                  </Button>
+                </Link>
+                <Link to="/admin/clients/new">
+                  <Button size="sm" variant="outline" className={`${adminBtnOutlineClass} h-9`}>
+                    <Plus className="w-4 h-4 mr-1.5" />
+                    New Client
+                  </Button>
+                </Link>
+              </>
+            )}
+          </div>
+        </div>
+      </motion.div>
 
       {canViewStaffData && (
-        <div className="grid grid-cols-2 md:grid-cols-3 2xl:grid-cols-6 gap-4">
+        <div className="admin-stat-grid">
           <AdminStatCard label="Projects" value={projects.length} icon={FolderKanban} />
           <AdminStatCard
             label="In Portfolio"
@@ -194,36 +214,39 @@ export function AdminDashboardPage() {
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className="space-y-6">
+      <div className="admin-content-grid">
+        <div className="space-y-6 min-w-0">
           {canViewStaffData && (
             <AdminSection
               title="Client Pipeline"
               action={
-                <Link to="/admin/clients" className="text-gray-500 hover:text-[#edcca5] text-xs transition-colors">
+                <Link to="/admin/clients" className="text-gray-500 hover:text-[#f6c34f] text-xs transition-colors whitespace-nowrap">
                   View all
                 </Link>
               }
             >
               <div className="space-y-4">
                 {stats.pipeline.map((stage) => (
-                  <div key={stage.label} className="grid grid-cols-[4.5rem_1fr_2rem] items-center gap-3">
-                    <span className="text-gray-400 text-xs">{stage.label}</span>
-                    <div className="h-1.5 bg-white/[0.04] rounded-full overflow-hidden">
+                  <div key={stage.label} className="space-y-2">
+                    <div className="flex items-center justify-between gap-3 text-xs">
+                      <span className="text-gray-400">{stage.label}</span>
+                      <span className="text-white font-semibold tabular-nums">{stage.count}</span>
+                    </div>
+                    <div className="admin-pipeline-bar">
                       <div
-                        className={`h-full ${stage.color} rounded-full transition-all duration-500`}
-                        style={{ width: `${(stage.count / pipelineTotal) * 100}%` }}
+                        className="admin-pipeline-fill"
+                        style={{
+                          width: `${(stage.count / pipelineTotal) * 100}%`,
+                          background: pipelineColors[stage.label] ?? "#d4a017",
+                        }}
                       />
                     </div>
-                    <span className="text-white text-xs font-semibold text-right tabular-nums">
-                      {stage.count}
-                    </span>
                   </div>
                 ))}
               </div>
               <Link
                 to="/admin/clients"
-                className="inline-flex items-center gap-1 text-[#edcca5] text-xs mt-5 hover:text-white transition-colors"
+                className="inline-flex items-center gap-1 text-[#d4a017] text-xs mt-4 hover:text-[#f6c34f] transition-colors"
               >
                 Manage clients <ArrowRight className="w-3 h-3" />
               </Link>
@@ -234,29 +257,29 @@ export function AdminDashboardPage() {
             <AdminSection
               title="Finance Snapshot"
               action={
-                <Link to="/admin/finance" className="text-gray-500 hover:text-white text-xs">
+                <Link to="/admin/finance" className="text-gray-500 hover:text-[#f6c34f] text-xs whitespace-nowrap">
                   Open finance
                 </Link>
               }
             >
-              <div className="grid grid-cols-2 gap-4 mb-4">
-                <div>
+              <div className="grid grid-cols-1 xs:grid-cols-2 gap-3 mb-4">
+                <div className="admin-card p-4 min-w-0">
                   <p className="text-gray-600 text-[10px] uppercase tracking-wider mb-1">Invoiced</p>
-                  <p className="text-white text-xl font-bold tabular-nums">{formatZAR(stats.totalInvoiced)}</p>
+                  <p className="admin-heading text-white text-xl sm:text-2xl tabular-nums truncate">{formatZAR(stats.totalInvoiced)}</p>
                 </div>
-                <div>
+                <div className="admin-card p-4 min-w-0">
                   <p className="text-gray-600 text-[10px] uppercase tracking-wider mb-1">Pending</p>
-                  <p className="text-white text-xl font-bold tabular-nums">{stats.pendingFinance}</p>
+                  <p className="admin-heading text-white text-xl sm:text-2xl tabular-nums">{stats.pendingFinance}</p>
                 </div>
               </div>
               {financeRecords.length === 0 ? (
                 <p className="text-gray-600 text-xs">No finance records yet.</p>
               ) : (
-                <ul className="space-y-2 border-t border-white/[0.06] pt-4">
+                <ul className="space-y-0 divide-y divide-[rgba(212,160,23,0.06)]">
                   {financeRecords.slice(0, 3).map((r) => (
-                    <li key={r.id} className="flex items-center justify-between gap-3 text-xs">
+                    <li key={r.id} className="flex items-center justify-between gap-3 text-xs py-2.5 min-w-0">
                       <span className="text-gray-400 truncate">{r.title}</span>
-                      <span className="text-white tabular-nums shrink-0">{formatZAR(Number(r.amount))}</span>
+                      <span className="text-[#f6c34f] tabular-nums shrink-0 font-medium">{formatZAR(Number(r.amount))}</span>
                     </li>
                   ))}
                 </ul>
@@ -265,12 +288,12 @@ export function AdminDashboardPage() {
           )}
         </div>
 
-        <div className="space-y-6">
+        <div className="space-y-6 min-w-0">
           {canViewStaffData && (
             <AdminSection
               title="Recent Projects"
               action={
-                <Link to="/admin/projects" className="text-gray-500 hover:text-white text-xs">
+                <Link to="/admin/projects" className="text-gray-500 hover:text-[#f6c34f] text-xs whitespace-nowrap">
                   All
                 </Link>
               }
@@ -282,7 +305,7 @@ export function AdminDashboardPage() {
                   action={
                     canManageContent ? (
                       <Link to="/admin/projects/new">
-                        <Button size="sm" className="bg-gradient-to-r from-[#cd3f2c] to-[#db7d30] text-xs">
+                        <Button size="sm" className={`${adminBtnPrimaryClass} text-xs`}>
                           <Plus className="w-3 h-3 mr-1" /> Create project
                         </Button>
                       </Link>
@@ -290,22 +313,22 @@ export function AdminDashboardPage() {
                   }
                 />
               ) : (
-                <ul className="space-y-1">
+                <ul className="space-y-0 divide-y divide-[rgba(212,160,23,0.06)]">
                   {projects.slice(0, 5).map((p) => (
                     <li key={p.id}>
                       <Link
                         to={`/admin/projects/${p.id}`}
-                        className="flex items-center gap-3 p-2.5 -mx-2 rounded-lg hover:bg-white/[0.04] transition-colors"
+                        className="flex items-center gap-3 py-3 min-w-0 hover:bg-[rgba(212,160,23,0.04)] -mx-2 px-2 rounded-lg transition-colors group"
                       >
                         {p.image_url ? (
-                          <img src={p.image_url} alt="" className="w-9 h-9 rounded-md object-cover shrink-0 bg-white/5" />
+                          <img src={p.image_url} alt="" className="w-10 h-10 rounded-lg object-cover shrink-0 border border-[rgba(212,160,23,0.1)]" />
                         ) : (
-                          <div className="w-9 h-9 rounded-md bg-white/[0.04] flex items-center justify-center shrink-0">
-                            <FolderKanban className="w-4 h-4 text-gray-600" />
+                          <div className="w-10 h-10 rounded-lg bg-[rgba(212,160,23,0.06)] border border-[rgba(212,160,23,0.1)] flex items-center justify-center shrink-0">
+                            <FolderKanban className="w-4 h-4 text-[#d4a017]" />
                           </div>
                         )}
                         <div className="min-w-0 flex-1">
-                          <p className="text-white text-sm font-medium truncate">{p.title}</p>
+                          <p className="text-white text-sm font-medium truncate group-hover:text-[#f6c34f] transition-colors">{p.title}</p>
                           <p className="text-gray-600 text-xs truncate">{p.category}</p>
                         </div>
                         <Badge
@@ -327,7 +350,7 @@ export function AdminDashboardPage() {
             <AdminSection
               title="Latest Inquiries"
               action={
-                <Link to="/admin/inquiries" className="text-gray-500 hover:text-white text-xs">
+                <Link to="/admin/inquiries" className="text-gray-500 hover:text-[#f6c34f] text-xs whitespace-nowrap">
                   All {newInquiryCount > 0 && `(${newInquiryCount})`}
                 </Link>
               }
@@ -338,15 +361,15 @@ export function AdminDashboardPage() {
                   description="Contact form submissions will appear here."
                 />
               ) : (
-                <ul className="space-y-1">
+                <ul className="space-y-0 divide-y divide-[rgba(212,160,23,0.06)]">
                   {inquiries.slice(0, 5).map((inq) => (
                     <li key={inq.id}>
                       <Link
                         to="/admin/inquiries"
-                        className="block p-2.5 -mx-2 rounded-lg hover:bg-white/[0.04] transition-colors"
+                        className="block py-3 min-w-0 hover:bg-[rgba(212,160,23,0.04)] -mx-2 px-2 rounded-lg transition-colors group"
                       >
-                        <div className="flex items-center justify-between gap-2">
-                          <p className="text-white text-sm font-medium truncate">{inq.name}</p>
+                        <div className="flex items-center justify-between gap-2 min-w-0">
+                          <p className="text-white text-sm font-medium truncate group-hover:text-[#f6c34f] transition-colors">{inq.name}</p>
                           <Badge className={`border-0 text-[10px] capitalize shrink-0 ${statusColors[inq.status]}`}>
                             {inq.status}
                           </Badge>
@@ -364,30 +387,25 @@ export function AdminDashboardPage() {
         </div>
       </div>
 
-      <section className={`${adminCardClass} p-5 md:p-6`}>
+      <section className={`${adminCardClass} p-5 sm:p-6 min-w-0`}>
         <div className="flex items-center gap-2 mb-4">
-          <MessageSquare className="w-4 h-4 text-[#db7d30]" />
-          <h2 className="text-white text-sm font-medium">Quick Actions</h2>
+          <MessageSquare className="w-4 h-4 text-[#d4a017] shrink-0" />
+          <h2 className="text-white text-sm font-medium tracking-wide">Quick Actions</h2>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="admin-gold-line mb-5" />
+        <div className="admin-quick-grid">
           {quickActions.map((action) => (
-            <Link key={action.to} to={action.to}>
-              <Button
-                size="sm"
-                variant="outline"
-                className="border-white/[0.08] text-gray-400 hover:text-white hover:bg-white/[0.04] text-xs h-9"
-              >
-                {action.label}
-              </Button>
+            <Link key={action.to} to={action.to} className="admin-quick-action min-w-0">
+              <action.icon className="w-4 h-4 text-[#d4a017] shrink-0" />
+              <span className="truncate">{action.label}</span>
             </Link>
           ))}
-          <a href="/" target="_blank" rel="noopener noreferrer">
-            <Button size="sm" variant="ghost" className="text-gray-600 hover:text-white text-xs h-9">
-              Preview site
-            </Button>
+          <a href="/" target="_blank" rel="noopener noreferrer" className="admin-quick-action min-w-0">
+            <ExternalLink className="w-4 h-4 text-[#d4a017] shrink-0" />
+            <span className="truncate">Preview site</span>
           </a>
         </div>
       </section>
-    </div>
+    </AdminPage>
   );
 }

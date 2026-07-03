@@ -1,11 +1,10 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { Flame, Lock } from "lucide-react";
+import { Lock } from "lucide-react";
 import { useAuth, isSupabaseConfigured } from "../../context/AuthContext";
 import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
-import { Card } from "../../components/ui/card";
 
 export function AdminLoginPage() {
   const { signIn, user, loading: authLoading } = useAuth();
@@ -42,21 +41,25 @@ export function AdminLoginPage() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-gray-950 flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-[#db7d30] border-t-transparent rounded-full animate-spin" />
+      <div className="admin-shell min-h-screen flex items-center justify-center">
+        <div className="w-8 h-8 border-2 border-[#d4a017] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-950 flex items-center justify-center p-4">
-      <Card className="w-full max-w-md bg-black/80 border-white/10 p-8">
+    <div className="admin-shell min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[400px] bg-[radial-gradient(ellipse,rgba(212,160,23,0.08)_0%,transparent_70%)] pointer-events-none" />
+
+      <div className="admin-login-card w-full max-w-md rounded-2xl p-8 relative">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br from-[#cd3f2c] to-[#db7d30] mb-4">
-            <Flame className="w-6 h-6 text-white" />
-          </div>
-          <h1 className="text-white text-xl font-semibold mb-1">FenixSites Admin</h1>
-          <p className="text-gray-400 text-sm">Sign in with your team account</p>
+          <img
+            src="/fenix-logo.png"
+            alt="Fenix Sites"
+            className="h-20 w-auto object-contain mx-auto mb-4"
+          />
+          <h1 className="admin-heading text-white text-2xl mb-1">Command Center</h1>
+          <p className="text-gray-500 text-sm">Sign in with your team account</p>
         </div>
 
         {!isSupabaseConfigured && (
@@ -78,7 +81,7 @@ export function AdminLoginPage() {
               onChange={(e) => setEmail(e.target.value)}
               required
               autoComplete="email"
-              className="mt-1.5 bg-white/5 border-white/10 text-white"
+              className="mt-1.5 bg-white/5 border-[rgba(212,160,23,0.15)] text-white focus:border-[rgba(212,160,23,0.4)]"
             />
           </div>
           <div>
@@ -90,7 +93,7 @@ export function AdminLoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               required
               autoComplete="current-password"
-              className="mt-1.5 bg-white/5 border-white/10 text-white"
+              className="mt-1.5 bg-white/5 border-[rgba(212,160,23,0.15)] text-white focus:border-[rgba(212,160,23,0.4)]"
             />
           </div>
 
@@ -101,13 +104,13 @@ export function AdminLoginPage() {
           <Button
             type="submit"
             disabled={loading || !isSupabaseConfigured}
-            className="w-full bg-gradient-to-r from-[#cd3f2c] to-[#db7d30] hover:from-[#b33624] hover:to-[#c56d28]"
+            className="w-full admin-btn-primary h-11"
           >
             <Lock className="w-4 h-4 mr-2" />
             {loading ? "Signing in…" : "Sign In"}
           </Button>
         </form>
-      </Card>
+      </div>
     </div>
   );
 }

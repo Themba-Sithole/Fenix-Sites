@@ -6,7 +6,6 @@ import {
   Users,
   LogOut,
   ExternalLink,
-  Flame,
   Inbox,
   BarChart3,
   DollarSign,
@@ -65,6 +64,21 @@ const pageTitles: Record<string, string> = {
   "/admin/settings": "Settings",
 };
 
+function SidebarBrand({ compact }: { compact?: boolean }) {
+  return (
+    <div className="flex flex-col items-center gap-1.5 py-0.5 min-w-0">
+      <img
+        src="/fenix-logo.png"
+        alt="Fenix Sites"
+        className={`w-auto object-contain max-w-full ${compact ? "h-9" : "h-11"}`}
+      />
+      <p className="text-[#d4a017] text-[8px] uppercase tracking-[0.22em] font-medium text-center">
+        Command Center
+      </p>
+    </div>
+  );
+}
+
 function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const { hasRole } = useAuth();
   const { newInquiryCount } = useAdminData();
@@ -74,32 +88,31 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   );
 
   return (
-    <nav className="flex-1 min-h-0 p-3 space-y-0.5 overflow-y-auto">
-      {visibleNav.map(({ to, label, icon: Icon, end, badge }) => (
-        <NavLink
-          key={to}
-          to={to}
-          end={end}
-          onClick={onNavigate}
-          className={({ isActive }) =>
-            `group flex items-center justify-between px-3 py-2.5 rounded-xl text-sm transition-colors duration-150 ${
-              isActive
-                ? "bg-white/[0.06] text-white font-medium"
-                : "text-gray-400 hover:text-gray-200 hover:bg-white/[0.03]"
-            }`
-          }
-        >
-          <span className="flex items-center gap-3 min-w-0">
-            <Icon className="w-4 h-4 opacity-80 shrink-0" />
-            <span className="truncate">{label}</span>
-          </span>
-          {badge && newInquiryCount > 0 && (
-            <Badge className="bg-[#cd3f2c] text-white border-0 text-[10px] h-5 min-w-5 px-1.5 shrink-0">
-              {newInquiryCount}
-            </Badge>
-          )}
-        </NavLink>
-      ))}
+    <nav className="flex-1 min-h-0 px-2.5 py-2 overflow-y-auto overflow-x-hidden">
+      <p className="px-2.5 pb-2 pt-1 text-[10px] uppercase tracking-[0.18em] text-gray-600 font-medium">
+        Menu
+      </p>
+      <div className="space-y-0.5">
+        {visibleNav.map(({ to, label, icon: Icon, end, badge }) => (
+          <NavLink
+            key={to}
+            to={to}
+            end={end}
+            onClick={onNavigate}
+            className={({ isActive }) => `admin-nav-link ${isActive ? "active" : ""}`}
+          >
+            <span className="flex items-center gap-2.5 min-w-0 flex-1">
+              <Icon className="admin-nav-icon" />
+              <span className="truncate">{label}</span>
+            </span>
+            {badge && newInquiryCount > 0 && (
+              <Badge className="admin-badge-gold border-0 text-[10px] h-5 min-w-5 px-1.5 shrink-0 ml-1">
+                {newInquiryCount}
+              </Badge>
+            )}
+          </NavLink>
+        ))}
+      </div>
     </nav>
   );
 }
@@ -108,35 +121,33 @@ function SidebarFooter({ onSignOut }: { onSignOut: () => void }) {
   const { user, profile } = useAuth();
 
   return (
-    <div className="shrink-0 p-3 border-t border-white/[0.05] space-y-1">
-      <div className="px-3 py-2.5 rounded-xl bg-white/[0.02]">
+    <div className="shrink-0 p-2.5 border-t border-[rgba(212,160,23,0.1)] space-y-0.5 min-w-0">
+      <div className="px-2.5 py-2.5 rounded-xl bg-[rgba(212,160,23,0.04)] border border-[rgba(212,160,23,0.08)] min-w-0">
         <p className="text-white text-xs font-medium truncate">
           {profile?.full_name ?? user?.email?.split("@")[0]}
         </p>
         <p className="text-gray-500 text-[10px] truncate mt-0.5">{user?.email}</p>
         {profile?.role && (
-          <Badge className="mt-1.5 bg-white/5 text-gray-400 border-white/[0.06] text-[9px]">
-            {ROLE_LABELS[profile.role]}
-          </Badge>
+          <Badge className="mt-1.5 admin-badge-gold text-[9px]">{ROLE_LABELS[profile.role]}</Badge>
         )}
       </div>
       <a
         href="/"
         target="_blank"
         rel="noopener noreferrer"
-        className="flex items-center gap-2 text-xs text-gray-500 hover:text-white px-3 py-2 rounded-xl hover:bg-white/[0.03] transition-colors"
+        className="flex items-center gap-2 text-xs text-gray-500 hover:text-[#f6c34f] px-2.5 py-2 rounded-xl hover:bg-[rgba(212,160,23,0.04)] transition-colors"
       >
-        <ExternalLink className="w-3.5 h-3.5" />
+        <ExternalLink className="w-3.5 h-3.5 shrink-0" />
         View Website
       </a>
       <Button
         type="button"
         variant="ghost"
         size="sm"
-        className="w-full justify-start text-gray-500 hover:text-white hover:bg-white/[0.03] rounded-xl h-9"
+        className="w-full justify-start text-gray-500 hover:text-[#f6c34f] hover:bg-[rgba(212,160,23,0.04)] rounded-xl h-9"
         onClick={onSignOut}
       >
-        <LogOut className="w-3.5 h-3.5 mr-2" />
+        <LogOut className="w-3.5 h-3.5 mr-2 shrink-0" />
         Sign Out
       </Button>
     </div>
@@ -176,69 +187,56 @@ function AdminShell() {
   const compact = profile?.settings?.compact_sidebar;
 
   return (
-    <div className="flex min-h-screen bg-[#08080c]">
-      {/* Desktop sidebar — flex column; main content scrolls independently */}
-      <aside
-        className={`hidden md:flex w-64 shrink-0 flex-col min-h-screen border-r border-white/[0.05] bg-[#050508] overflow-hidden ${compact ? "text-[13px]" : ""}`}
-      >
-        <div className={`shrink-0 border-b border-white/[0.05] ${compact ? "p-4" : "p-5"}`}>
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#cd3f2c] to-[#db7d30] flex items-center justify-center shrink-0">
-              <Flame className="w-4 h-4 text-white" />
-            </div>
-            <div className="min-w-0">
-              <p className="text-white text-sm font-semibold truncate leading-tight">FenixSites</p>
-              <p className="text-gray-500 text-[10px] uppercase tracking-wider leading-snug mt-0.5">
-                Command Center
-              </p>
-            </div>
-          </div>
+    <div className={`admin-shell flex h-dvh overflow-hidden ${compact ? "text-[13px]" : ""}`}>
+      <aside className="admin-sidebar hidden md:flex relative w-[15.5rem] shrink-0 flex-col h-full overflow-hidden">
+        <div className="admin-sidebar-glow" />
+        <div
+          className={`relative shrink-0 border-b border-[rgba(212,160,23,0.1)] ${compact ? "px-3 py-4" : "px-4 py-5"}`}
+        >
+          <SidebarBrand compact={compact} />
         </div>
-
         <SidebarNav />
         <SidebarFooter onSignOut={() => void handleSignOut()} />
       </aside>
 
-      <div className="flex-1 flex flex-col min-w-0 min-h-screen overflow-hidden">
-        <header className="shrink-0 z-30 flex items-center gap-3 px-4 sm:px-6 lg:px-8 h-14 border-b border-white/[0.05] bg-[#08080c]/95 backdrop-blur-md">
+      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+        <header className="admin-header shrink-0 z-30 flex items-center gap-2 sm:gap-3 px-4 sm:px-6 h-14 min-w-0">
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger asChild>
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="md:hidden text-gray-400 h-9 w-9 p-0"
+                className="md:hidden text-gray-400 hover:text-[#f6c34f] h-9 w-9 p-0 shrink-0"
               >
                 <Menu className="w-5 h-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-72 bg-[#050508] border-white/10 p-0 flex flex-col">
-              <div className="shrink-0 p-5 border-b border-white/[0.05]">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#cd3f2c] to-[#db7d30] flex items-center justify-center">
-                    <Flame className="w-4 h-4 text-white" />
-                  </div>
-                  <span className="text-white font-semibold">FenixSites</span>
-                </div>
+            <SheetContent
+              side="left"
+              className="admin-sidebar w-[min(18rem,85vw)] border-[rgba(212,160,23,0.12)] p-0 flex flex-col"
+            >
+              <div className="shrink-0 px-4 py-5 border-b border-[rgba(212,160,23,0.1)]">
+                <SidebarBrand />
               </div>
               <SidebarNav onNavigate={() => setMobileOpen(false)} />
               <SidebarFooter onSignOut={() => void handleSignOut()} />
             </SheetContent>
           </Sheet>
 
-          <p className="text-gray-500 text-xs font-medium flex-1 truncate hidden sm:block">
+          <p className="admin-heading text-[#d4a017] text-base sm:text-lg flex-1 truncate min-w-0 hidden sm:block">
             {pageTitle}
           </p>
-          <div className="flex-1 sm:hidden" />
+          <div className="flex-1 sm:hidden min-w-0" />
 
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-0.5 shrink-0">
             <Button
               type="button"
               variant="ghost"
               size="sm"
               onClick={() => refetch()}
               disabled={refreshing}
-              className="text-gray-500 hover:text-white h-9 w-9 p-0"
+              className="text-gray-500 hover:text-[#f6c34f] h-9 w-9 p-0"
               title="Refresh data"
             >
               <RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`} />
@@ -249,13 +247,13 @@ function AdminShell() {
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="text-gray-500 hover:text-white h-9 w-9 p-0"
+                  className="text-gray-500 hover:text-[#f6c34f] h-9 w-9 p-0"
                   title="Inquiries"
                 >
                   <Bell className="w-4 h-4" />
                 </Button>
                 {newInquiryCount > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-[#cd3f2c] rounded-full text-[9px] text-white flex items-center justify-center font-bold">
+                  <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-[#d4a017] rounded-full text-[9px] text-black flex items-center justify-center font-bold">
                     {newInquiryCount > 9 ? "9+" : newInquiryCount}
                   </span>
                 )}
@@ -266,7 +264,7 @@ function AdminShell() {
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="text-gray-500 hover:text-white h-9 w-9 p-0"
+                className="text-gray-500 hover:text-[#f6c34f] h-9 w-9 p-0"
                 title="Settings"
               >
                 <Settings className="w-4 h-4" />
@@ -275,8 +273,8 @@ function AdminShell() {
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto bg-[#08080c]">
-          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+        <main className="admin-main flex-1 overflow-y-auto overflow-x-hidden min-h-0">
+          <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-7 lg:py-8 min-w-0">
             <Outlet />
           </div>
         </main>

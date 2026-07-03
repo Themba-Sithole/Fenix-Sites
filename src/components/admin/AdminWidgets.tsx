@@ -1,5 +1,4 @@
 import { memo } from "react";
-import { Card } from "../ui/card";
 import { Skeleton } from "../ui/skeleton";
 import { adminCardClass } from "./AdminFormField";
 
@@ -16,38 +15,38 @@ export const AdminStatCard = memo(function AdminStatCard({
   value,
   sub,
   icon: Icon,
-  accent = "text-[#db7d30]",
+  accent = "text-[#d4a017]",
 }: AdminStatCardProps) {
   return (
-    <Card
-      className={`${adminCardClass} p-4 md:p-5 min-h-[104px] flex flex-col justify-between hover:border-white/[0.12] transition-colors`}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <p className="text-gray-500 text-[11px] uppercase tracking-[0.14em] leading-snug">{label}</p>
-        <div className="w-8 h-8 rounded-lg bg-white/[0.04] border border-white/[0.06] flex items-center justify-center shrink-0">
+    <div className={`admin-stat-card ${adminCardClass} p-4 sm:p-5 min-h-[100px] flex flex-col justify-between min-w-0`}>
+      <div className="flex items-start justify-between gap-2 min-w-0">
+        <p className="text-gray-500 text-[10px] uppercase tracking-[0.14em] leading-snug font-medium truncate">
+          {label}
+        </p>
+        <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[rgba(212,160,23,0.08)] border border-[rgba(212,160,23,0.15)] flex items-center justify-center shrink-0">
           <Icon className={`w-4 h-4 ${accent}`} />
         </div>
       </div>
-      <div className="mt-3">
-        <p className="text-white text-2xl font-bold tracking-tight tabular-nums leading-none">{value}</p>
-        {sub && <p className="text-gray-600 text-xs mt-1.5">{sub}</p>}
+      <div className="mt-3 min-w-0">
+        <p className="admin-heading text-white tabular-nums leading-none">{value}</p>
+        {sub && <p className="text-gray-600 text-xs mt-1.5 truncate">{sub}</p>}
       </div>
-    </Card>
+    </div>
   );
 });
 
 export function DashboardSkeleton() {
   return (
-    <div className="space-y-8 animate-in fade-in duration-300">
+    <div className="admin-page">
       <Skeleton className="h-28 w-full rounded-xl bg-white/5" />
-      <div className="grid grid-cols-2 md:grid-cols-3 2xl:grid-cols-6 gap-4">
+      <div className="admin-stat-grid">
         {Array.from({ length: 6 }).map((_, i) => (
-          <Skeleton key={i} className="h-[104px] rounded-xl bg-white/5" />
+          <Skeleton key={i} className="h-[100px] rounded-xl bg-white/5" />
         ))}
       </div>
-      <div className="grid lg:grid-cols-2 gap-6">
+      <div className="admin-content-grid">
         {Array.from({ length: 2 }).map((_, i) => (
-          <Skeleton key={i} className="h-72 rounded-xl bg-white/5" />
+          <Skeleton key={i} className="h-64 rounded-xl bg-white/5" />
         ))}
       </div>
     </div>

@@ -6,7 +6,16 @@ import { Button } from "../../components/ui/button";
 import { Card } from "../../components/ui/card";
 import { Badge } from "../../components/ui/badge";
 import { Input } from "../../components/ui/input";
-import { AdminPageHeader, adminFieldClass } from "../../components/admin/AdminFormField";
+import {
+  AdminPage,
+  AdminPageHeader,
+  AdminSpinner,
+  AdminToolbar,
+  adminCardClass,
+  adminFieldClass,
+  adminBtnPrimaryClass,
+  adminBtnOutlineClass,
+} from "../../components/admin/AdminFormField";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -49,22 +58,16 @@ export function AdminProjectsPage() {
     await updateProject(id, { featured: !featured });
   };
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <div className="w-8 h-8 border-2 border-[#db7d30] border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
-  }
+  if (loading) return <AdminSpinner />;
 
   return (
-    <div>
+    <AdminPage>
       <AdminPageHeader
         title="Projects"
         description="Manage portfolio projects shown on your site"
         actions={
           <Link to="/admin/projects/new">
-            <Button className="bg-gradient-to-r from-[#cd3f2c] to-[#db7d30]">
+            <Button className={adminBtnPrimaryClass}>
               <Plus className="w-4 h-4 mr-2" />
               Add Project
             </Button>
@@ -72,26 +75,28 @@ export function AdminProjectsPage() {
         }
       />
 
-      <Input
-        placeholder="Search projects…"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        className={`${adminFieldClass} max-w-sm mb-6`}
-      />
+      <AdminToolbar>
+        <Input
+          placeholder="Search projects…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className={`${adminFieldClass} admin-toolbar-search`}
+        />
+      </AdminToolbar>
 
       {filtered.length === 0 ? (
-        <Card className="bg-white/5 border-white/10 p-12 text-center">
+        <Card className={`${adminCardClass} p-10 sm:p-12 text-center`}>
           <p className="text-gray-400 mb-4">No projects yet. Add your first portfolio piece.</p>
           <Link to="/admin/projects/new">
-            <Button className="bg-gradient-to-r from-[#cd3f2c] to-[#db7d30]">Add Project</Button>
+            <Button className={adminBtnPrimaryClass}>Add Project</Button>
           </Link>
         </Card>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-3 min-w-0">
           {filtered.map((project) => (
             <Card
               key={project.id}
-              className="bg-white/5 border-white/10 p-4 flex flex-col sm:flex-row sm:items-center gap-4"
+              className={`${adminCardClass} admin-list-row`}
             >
               {project.image_url && (
                 <img
@@ -109,7 +114,7 @@ export function AdminProjectsPage() {
                     <Badge className="bg-gray-500/20 text-gray-400 border-0 text-xs">Internal</Badge>
                   )}
                   {project.featured && (
-                    <Badge className="bg-[#db7d30]/20 text-[#edcca5] border-0 text-xs">Featured</Badge>
+                    <Badge className="admin-badge-gold border-0 text-xs">Featured</Badge>
                   )}
                 </div>
                 <p className="text-gray-500 text-sm truncate">
@@ -117,11 +122,11 @@ export function AdminProjectsPage() {
                   {project.clients?.name ? ` · ${project.clients.name}` : ""}
                 </p>
               </div>
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="admin-list-row-actions">
                 <Button
                   size="sm"
                   variant="outline"
-                  className="border-white/10 text-gray-300"
+                  className={adminBtnOutlineClass}
                   onClick={() => togglePublished(project.id, project.published)}
                   title={project.published ? "Remove from portfolio" : "Add to portfolio"}
                 >
@@ -130,16 +135,16 @@ export function AdminProjectsPage() {
                 <Button
                   size="sm"
                   variant="outline"
-                  className="border-white/10 text-gray-300"
+                  className={adminBtnOutlineClass}
                   onClick={() => toggleFeatured(project.id, project.featured)}
                   title={project.featured ? "Unfeature" : "Feature"}
                 >
-                  <Star className={`w-4 h-4 ${project.featured ? "fill-[#db7d30] text-[#db7d30]" : ""}`} />
+                  <Star className={`w-4 h-4 ${project.featured ? "fill-[#d4a017] text-[#d4a017]" : ""}`} />
                 </Button>
                 <Button
                   size="sm"
                   variant="outline"
-                  className="border-white/10 text-gray-300"
+                  className={adminBtnOutlineClass}
                   onClick={() => navigate(`/admin/projects/${project.id}`)}
                 >
                   <Pencil className="w-4 h-4" />
@@ -178,6 +183,6 @@ export function AdminProjectsPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </AdminPage>
   );
 }

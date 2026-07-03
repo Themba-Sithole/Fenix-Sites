@@ -8,6 +8,16 @@ import { Card } from "../../components/ui/card";
 import { Badge } from "../../components/ui/badge";
 import { Input } from "../../components/ui/input";
 import {
+  AdminPage,
+  AdminPageHeader,
+  AdminSpinner,
+  AdminToolbar,
+  adminCardClass,
+  adminFieldClass,
+  adminBtnPrimaryClass,
+  adminBtnOutlineClass,
+} from "../../components/admin/AdminFormField";
+import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -53,66 +63,59 @@ export function AdminClientsPage() {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <div className="w-8 h-8 border-2 border-[#db7d30] border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
-  }
+  if (loading) return <AdminSpinner />;
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-8">
-        <div>
-          <h1 className="text-white text-2xl font-semibold mb-1">Clients</h1>
-          <p className="text-gray-400 text-sm">Track leads and active client relationships</p>
-        </div>
-        <Link to="/admin/clients/new">
-          <Button className="bg-gradient-to-r from-[#cd3f2c] to-[#db7d30]">
-            <Plus className="w-4 h-4 mr-2" />
-            Add Client
-          </Button>
-        </Link>
-      </div>
-
-      <Input
-        placeholder="Search clients…"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        className="bg-white/5 border-white/10 text-white max-w-sm mb-6"
+    <AdminPage>
+      <AdminPageHeader
+        title="Clients"
+        description="Track leads and active client relationships"
+        actions={
+          <Link to="/admin/clients/new">
+            <Button className={adminBtnPrimaryClass}>
+              <Plus className="w-4 h-4 mr-2" />
+              Add Client
+            </Button>
+          </Link>
+        }
       />
 
+      <AdminToolbar>
+        <Input
+          placeholder="Search clients…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className={`${adminFieldClass} admin-toolbar-search`}
+        />
+      </AdminToolbar>
+
       {filtered.length === 0 ? (
-        <Card className="bg-white/5 border-white/10 p-12 text-center">
+        <Card className={`${adminCardClass} p-10 sm:p-12 text-center`}>
           <p className="text-gray-400 mb-4">No clients yet. Add your first client or lead.</p>
           <Link to="/admin/clients/new">
-            <Button className="bg-gradient-to-r from-[#cd3f2c] to-[#db7d30]">Add Client</Button>
+            <Button className={adminBtnPrimaryClass}>Add Client</Button>
           </Link>
         </Card>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-3 min-w-0">
           {filtered.map((client) => (
-            <Card
-              key={client.id}
-              className="bg-white/5 border-white/10 p-4 flex flex-col sm:flex-row sm:items-center gap-4"
-            >
+            <Card key={client.id} className={`${adminCardClass} admin-list-row`}>
               <div className="flex-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-2 mb-1">
-                  <p className="text-white font-medium">{client.name}</p>
-                  <Badge className={`border-0 text-xs capitalize ${statusColors[client.status]}`}>
+                  <p className="text-white font-medium truncate">{client.name}</p>
+                  <Badge className={`border-0 text-xs capitalize shrink-0 ${statusColors[client.status]}`}>
                     {client.status}
                   </Badge>
                 </div>
-                <p className="text-gray-500 text-sm">
+                <p className="text-gray-500 text-sm truncate">
                   {[client.company, client.email, client.phone].filter(Boolean).join(" · ") || "—"}
                 </p>
               </div>
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="admin-list-row-actions">
                 <Button
                   size="sm"
                   variant="outline"
-                  className="border-white/10 text-gray-300"
+                  className={adminBtnOutlineClass}
                   onClick={() => navigate(`/admin/clients/${client.id}`)}
                 >
                   <Pencil className="w-4 h-4" />
@@ -151,6 +154,6 @@ export function AdminClientsPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </AdminPage>
   );
 }
