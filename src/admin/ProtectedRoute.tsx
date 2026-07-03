@@ -21,7 +21,7 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
     return (
       <div className="admin-shell min-h-screen flex items-center justify-center p-6">
         <div className="max-w-md text-center space-y-3 admin-card p-8">
-          <img src="/fenix-logo.png" alt="" className="h-12 w-auto mx-auto mb-2 opacity-80" />
+          <img src="/fenix-logo.png" alt="" className="admin-logo mb-2 opacity-80" />
           <p className="text-white font-medium admin-heading text-xl">Account not set up</p>
           <p className="text-gray-500 text-sm">
             Your team profile is missing. Ask a super admin to create your account in the Team section,

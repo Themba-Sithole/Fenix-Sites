@@ -8,7 +8,15 @@ import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
 import { Textarea } from "../../components/ui/textarea";
-import { Card } from "../../components/ui/card";
+import {
+  AdminPage,
+  AdminSpinner,
+  adminCardClass,
+  adminFieldClass,
+  adminTextareaClass,
+  adminBtnPrimaryClass,
+  adminBtnOutlineClass,
+} from "../../components/admin/AdminFormField";
 import {
   Select,
   SelectContent,
@@ -89,113 +97,103 @@ export function AdminClientFormPage() {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <div className="w-8 h-8 border-2 border-[#db7d30] border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
-  }
+  if (loading) return <AdminSpinner />;
 
   return (
-    <div>
+    <AdminPage>
       <Link
         to="/admin/clients"
-        className="inline-flex items-center gap-2 text-gray-400 hover:text-white text-sm mb-6"
+        className="inline-flex items-center gap-2 text-gray-400 hover:text-[#f6c34f] text-sm -mb-2"
       >
         <ArrowLeft className="w-4 h-4" />
         Back to clients
       </Link>
 
-      <h1 className="text-white text-2xl font-semibold mb-6">
+      <h1 className="admin-heading text-white text-2xl sm:text-3xl">
         {isEdit ? "Edit Client" : "New Client"}
       </h1>
 
-      <Card className="bg-white/5 border-white/10 p-6">
-        <form onSubmit={handleSubmit} className="space-y-5 max-w-2xl">
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div className="sm:col-span-2">
+      <div className={`${adminCardClass} p-5 sm:p-6 max-w-2xl`}>
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div className="admin-form-grid">
+            <div className="span-full space-y-2">
               <Label className="text-gray-300">Name *</Label>
               <Input
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 required
-                className="mt-1.5 bg-white/5 border-white/10 text-white"
+                className={adminFieldClass}
               />
             </div>
-            <div>
+            <div className="space-y-2">
               <Label className="text-gray-300">Email</Label>
               <Input
                 type="email"
                 value={form.email ?? ""}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
-                className="mt-1.5 bg-white/5 border-white/10 text-white"
+                className={adminFieldClass}
               />
             </div>
-            <div>
+            <div className="space-y-2">
               <Label className="text-gray-300">Phone</Label>
               <Input
                 value={form.phone ?? ""}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                className="mt-1.5 bg-white/5 border-white/10 text-white"
+                className={adminFieldClass}
               />
             </div>
-            <div>
+            <div className="space-y-2">
               <Label className="text-gray-300">Company</Label>
               <Input
                 value={form.company ?? ""}
                 onChange={(e) => setForm({ ...form, company: e.target.value })}
-                className="mt-1.5 bg-white/5 border-white/10 text-white"
+                className={adminFieldClass}
               />
             </div>
-            <div>
+            <div className="space-y-2 relative z-10">
               <Label className="text-gray-300">Status</Label>
               <Select
                 value={form.status}
                 onValueChange={(v) => setForm({ ...form, status: v as ClientStatus })}
               >
-                <SelectTrigger className="mt-1.5 bg-white/5 border-white/10 text-white">
+                <SelectTrigger className={adminFieldClass}>
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="bg-gray-900 border-white/10">
+                <SelectContent>
                   {(["lead", "active", "completed", "inactive"] as const).map((s) => (
-                    <SelectItem key={s} value={s} className="capitalize text-white">
+                    <SelectItem key={s} value={s} className="capitalize">
                       {s}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
-            <div className="sm:col-span-2">
+            <div className="span-full space-y-2">
               <Label className="text-gray-300">Notes</Label>
               <Textarea
                 value={form.notes ?? ""}
                 onChange={(e) => setForm({ ...form, notes: e.target.value })}
                 rows={4}
                 placeholder="Project details, follow-ups, preferences…"
-                className="mt-1.5 bg-white/5 border-white/10 text-white"
+                className={adminTextareaClass}
               />
             </div>
           </div>
 
           {error && <p className="text-red-400 text-sm">{error}</p>}
 
-          <div className="flex gap-3 pt-2">
-            <Button
-              type="submit"
-              disabled={saving}
-              className="bg-gradient-to-r from-[#cd3f2c] to-[#db7d30]"
-            >
+          <div className="flex flex-wrap gap-3 pt-2">
+            <Button type="submit" disabled={saving} className={adminBtnPrimaryClass}>
               {saving ? "Saving…" : isEdit ? "Update Client" : "Create Client"}
             </Button>
             <Link to="/admin/clients">
-              <Button type="button" variant="outline" className="border-white/10 text-gray-300">
+              <Button type="button" variant="outline" className={adminBtnOutlineClass}>
                 Cancel
               </Button>
             </Link>
           </div>
         </form>
-      </Card>
-    </div>
+      </div>
+    </AdminPage>
   );
 }

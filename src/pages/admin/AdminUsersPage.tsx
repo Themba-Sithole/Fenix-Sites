@@ -2,6 +2,15 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../../lib/supabase";
 import { useAuth } from "../../context/AuthContext";
 import type { Profile, UserRole } from "../../lib/types/database";
+import {
+  AdminPage,
+  AdminPageHeader,
+  AdminSpinner,
+  AdminTableWrap,
+  adminCardClass,
+  adminFieldClass,
+  adminBtnPrimaryClass,
+} from "../../components/admin/AdminFormField";
 import { Card } from "../../components/ui/card";
 import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
@@ -113,48 +122,40 @@ export function AdminUsersPage() {
     );
   }
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <div className="w-8 h-8 border-2 border-[#db7d30] border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
-  }
+  if (loading) return <AdminSpinner />;
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-white text-2xl font-semibold mb-1">Team Accounts</h1>
-        <p className="text-gray-500 text-sm">
-          Create admin accounts with roles. Credentials are stored securely in Supabase Auth.
-        </p>
-      </div>
+    <AdminPage>
+      <AdminPageHeader
+        title="Team Accounts"
+        description="Create admin accounts with roles. Credentials are stored securely in Supabase Auth."
+      />
 
-      <Card className="bg-white/[0.03] border-white/10 p-6">
+      <div className={`${adminCardClass} p-5 sm:p-6`}>
         <h2 className="text-white font-medium mb-4 flex items-center gap-2">
-          <UserPlus className="w-4 h-4 text-[#db7d30]" />
+          <UserPlus className="w-4 h-4 text-[#d4a017]" />
           Create New Account
         </h2>
-        <form onSubmit={handleCreate} className="grid sm:grid-cols-2 gap-4 max-w-2xl">
-          <div>
+        <form onSubmit={handleCreate} className="admin-form-grid max-w-2xl">
+          <div className="space-y-2">
             <Label className="text-gray-300">Full Name</Label>
             <Input
               value={form.full_name}
               onChange={(e) => setForm({ ...form, full_name: e.target.value })}
-              className="mt-1.5 bg-white/5 border-white/10 text-white"
+              className={adminFieldClass}
             />
           </div>
-          <div>
+          <div className="space-y-2">
             <Label className="text-gray-300">Email *</Label>
             <Input
               type="email"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
               required
-              className="mt-1.5 bg-white/5 border-white/10 text-white"
+              className={adminFieldClass}
             />
           </div>
-          <div>
+          <div className="space-y-2">
             <Label className="text-gray-300">Password *</Label>
             <Input
               type="password"
@@ -162,44 +163,41 @@ export function AdminUsersPage() {
               onChange={(e) => setForm({ ...form, password: e.target.value })}
               required
               minLength={8}
-              className="mt-1.5 bg-white/5 border-white/10 text-white"
+              className={adminFieldClass}
             />
           </div>
-          <div>
+          <div className="space-y-2 relative z-10">
             <Label className="text-gray-300">Role</Label>
             <Select
               value={form.role}
               onValueChange={(v) => setForm({ ...form, role: v as UserRole })}
             >
-              <SelectTrigger className="mt-1.5 bg-white/5 border-white/10 text-white">
+              <SelectTrigger className={adminFieldClass}>
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="bg-gray-900 border-white/10">
+              <SelectContent>
                 {(Object.keys(ROLE_LABELS) as UserRole[])
                   .filter((r) => r !== "super_admin")
                   .map((r) => (
-                    <SelectItem key={r} value={r} className="text-white">
+                    <SelectItem key={r} value={r}>
                       {ROLE_LABELS[r]}
                     </SelectItem>
                   ))}
               </SelectContent>
             </Select>
           </div>
-          <div className="sm:col-span-2 flex items-center gap-3">
-            <Button
-              type="submit"
-              disabled={creating}
-              className="bg-gradient-to-r from-[#cd3f2c] to-[#db7d30]"
-            >
+          <div className="span-full flex flex-wrap items-center gap-3 pt-2">
+            <Button type="submit" disabled={creating} className={adminBtnPrimaryClass}>
               {creating ? "Creating…" : "Create Account"}
             </Button>
             {error && <p className="text-red-400 text-sm">{error}</p>}
             {success && <p className="text-emerald-400 text-sm">{success}</p>}
           </div>
         </form>
-      </Card>
+      </div>
 
-      <Card className="bg-white/[0.03] border-white/10 overflow-hidden">
+      <AdminTableWrap>
+      <Card className={`${adminCardClass} overflow-hidden`}>
         <Table>
           <TableHeader>
             <TableRow className="border-white/10 hover:bg-transparent">
@@ -224,11 +222,11 @@ export function AdminUsersPage() {
                       <SelectTrigger className="w-36 h-8 bg-white/5 border-white/10 text-white text-xs">
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent className="bg-gray-900 border-white/10">
+                      <SelectContent>
                         {(Object.keys(ROLE_LABELS) as UserRole[])
                           .filter((r) => r !== "super_admin")
                           .map((r) => (
-                            <SelectItem key={r} value={r} className="text-white text-xs">
+                            <SelectItem key={r} value={r} className="text-xs">
                               {ROLE_LABELS[r]}
                             </SelectItem>
                           ))}
@@ -244,6 +242,7 @@ export function AdminUsersPage() {
           </TableBody>
         </Table>
       </Card>
-    </div>
+      </AdminTableWrap>
+    </AdminPage>
   );
 }

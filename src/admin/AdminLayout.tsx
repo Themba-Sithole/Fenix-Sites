@@ -64,15 +64,11 @@ const pageTitles: Record<string, string> = {
   "/admin/settings": "Settings",
 };
 
-function SidebarBrand({ compact }: { compact?: boolean }) {
+function SidebarBrand() {
   return (
-    <div className="flex flex-col items-center gap-1.5 py-0.5 min-w-0">
-      <img
-        src="/fenix-logo.png"
-        alt="Fenix Sites"
-        className={`w-auto object-contain max-w-full ${compact ? "h-9" : "h-11"}`}
-      />
-      <p className="text-[#d4a017] text-[8px] uppercase tracking-[0.22em] font-medium text-center">
+    <div className="admin-sidebar-brand">
+      <img src="/fenix-logo.png" alt="Fenix Sites" className="admin-logo" />
+      <p className="text-[#d4a017] text-[8px] uppercase tracking-[0.22em] font-medium mt-2">
         Command Center
       </p>
     </div>
@@ -155,7 +151,7 @@ function SidebarFooter({ onSignOut }: { onSignOut: () => void }) {
 }
 
 function AdminShell() {
-  const { signOut, profile, hasRole } = useAuth();
+  const { signOut, hasRole } = useAuth();
   const { refreshing, refetch, newInquiryCount } = useAdminData();
   const canViewInquiries = hasRole("super_admin", "admin", "editor");
   const navigate = useNavigate();
@@ -184,23 +180,17 @@ function AdminShell() {
     void refetch();
   }, [location.pathname, refetch]);
 
-  const compact = profile?.settings?.compact_sidebar;
-
   return (
-    <div className={`admin-shell flex h-dvh overflow-hidden ${compact ? "text-[13px]" : ""}`}>
-      <aside className="admin-sidebar hidden md:flex relative w-[15.5rem] shrink-0 flex-col h-full overflow-hidden">
+    <div className="admin-shell">
+      <aside className="admin-sidebar">
         <div className="admin-sidebar-glow" />
-        <div
-          className={`relative shrink-0 border-b border-[rgba(212,160,23,0.1)] ${compact ? "px-3 py-4" : "px-4 py-5"}`}
-        >
-          <SidebarBrand compact={compact} />
-        </div>
+        <SidebarBrand />
         <SidebarNav />
         <SidebarFooter onSignOut={() => void handleSignOut()} />
       </aside>
 
-      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
-        <header className="admin-header shrink-0 z-30 flex items-center gap-2 sm:gap-3 px-4 sm:px-6 h-14 min-w-0">
+      <div className="admin-main-column">
+        <header className="admin-header">
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger asChild>
               <Button
@@ -212,13 +202,8 @@ function AdminShell() {
                 <Menu className="w-5 h-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent
-              side="left"
-              className="admin-sidebar w-[min(18rem,85vw)] border-[rgba(212,160,23,0.12)] p-0 flex flex-col"
-            >
-              <div className="shrink-0 px-4 py-5 border-b border-[rgba(212,160,23,0.1)]">
-                <SidebarBrand />
-              </div>
+            <SheetContent side="left" className="admin-sidebar p-0 flex flex-col w-[min(18rem,85vw)]">
+              <SidebarBrand />
               <SidebarNav onNavigate={() => setMobileOpen(false)} />
               <SidebarFooter onSignOut={() => void handleSignOut()} />
             </SheetContent>
@@ -273,8 +258,8 @@ function AdminShell() {
           </div>
         </header>
 
-        <main className="admin-main flex-1 overflow-y-auto overflow-x-hidden min-h-0">
-          <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-7 lg:py-8 min-w-0">
+        <main className="admin-main">
+          <div className="admin-content-wrap">
             <Outlet />
           </div>
         </main>

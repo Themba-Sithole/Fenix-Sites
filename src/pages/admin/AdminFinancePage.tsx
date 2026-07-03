@@ -11,7 +11,7 @@ import { useFinance } from "../../hooks/useFinance";
 import { useClients } from "../../hooks/useClients";
 import type { FinanceRecordInsert, FinanceType, FinanceStatus } from "../../lib/types/database";
 import { Card } from "../../components/ui/card";
-import { AdminPageHeader, adminCardClass } from "../../components/admin/AdminFormField";
+import { AdminPageHeader, AdminPage, AdminSpinner, AdminTableWrap, adminCardClass, adminBtnPrimaryClass, adminFieldClass } from "../../components/admin/AdminFormField";
 import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
@@ -98,25 +98,19 @@ export function AdminFinancePage() {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <div className="w-8 h-8 border-2 border-[#db7d30] border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
-  }
+  if (loading) return <AdminSpinner />;
 
   const netRevenue = stats.totalInvoiced - stats.totalExpenses;
 
   return (
-    <div className="space-y-8">
+    <AdminPage>
       <AdminPageHeader
         title="Finance Manager"
         description="Track invoices, payments, and expenses"
         actions={
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-              <Button className="bg-gradient-to-r from-[#cd3f2c] to-[#db7d30]">
+              <Button className={adminBtnPrimaryClass}>
                 <Plus className="w-4 h-4 mr-2" />
                 New Record
               </Button>
@@ -125,49 +119,47 @@ export function AdminFinancePage() {
             <DialogHeader>
               <DialogTitle>Add Finance Record</DialogTitle>
             </DialogHeader>
-            <form onSubmit={handleCreate} className="space-y-4">
-              <div>
+            <form onSubmit={handleCreate} className="admin-form-grid">
+              <div className="space-y-2 span-full">
                 <Label className="text-gray-300">Title *</Label>
                 <Input
                   value={form.title}
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
                   required
-                  className="mt-1 bg-white/5 border-white/10 text-white"
+                  className={adminFieldClass}
                 />
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <Label className="text-gray-300">Type</Label>
-                  <Select
-                    value={form.type}
-                    onValueChange={(v) => setForm({ ...form, type: v as FinanceType })}
-                  >
-                    <SelectTrigger className="mt-1 bg-white/5 border-white/10 text-white">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="bg-gray-900 border-white/10">
-                      {(["invoice", "payment", "expense"] as FinanceType[]).map((t) => (
-                        <SelectItem key={t} value={t} className="text-white capitalize">
-                          {t}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <Label className="text-gray-300">Amount (ZAR) *</Label>
-                  <Input
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={form.amount || ""}
-                    onChange={(e) => setForm({ ...form, amount: parseFloat(e.target.value) || 0 })}
-                    required
-                    className="mt-1 bg-white/5 border-white/10 text-white"
-                  />
-                </div>
+              <div className="space-y-2">
+                <Label className="text-gray-300">Type</Label>
+                <Select
+                  value={form.type}
+                  onValueChange={(v) => setForm({ ...form, type: v as FinanceType })}
+                >
+                  <SelectTrigger className={adminFieldClass}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {(["invoice", "payment", "expense"] as FinanceType[]).map((t) => (
+                      <SelectItem key={t} value={t} className="capitalize">
+                        {t}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
-              <div>
+              <div className="space-y-2">
+                <Label className="text-gray-300">Amount (ZAR) *</Label>
+                <Input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={form.amount || ""}
+                  onChange={(e) => setForm({ ...form, amount: parseFloat(e.target.value) || 0 })}
+                  required
+                  className={adminFieldClass}
+                />
+              </div>
+              <div className="space-y-2 span-full">
                 <Label className="text-gray-300">Client</Label>
                 <Select
                   value={form.client_id ?? "none"}
@@ -175,73 +167,74 @@ export function AdminFinancePage() {
                     setForm({ ...form, client_id: v === "none" ? null : v })
                   }
                 >
-                  <SelectTrigger className="mt-1 bg-white/5 border-white/10 text-white">
+                  <SelectTrigger className={adminFieldClass}>
                     <SelectValue placeholder="Select client" />
                   </SelectTrigger>
-                  <SelectContent className="bg-gray-900 border-white/10">
-                    <SelectItem value="none" className="text-white">None</SelectItem>
+                  <SelectContent>
+                    <SelectItem value="none">None</SelectItem>
                     {clients.map((c) => (
-                      <SelectItem key={c.id} value={c.id} className="text-white">
+                      <SelectItem key={c.id} value={c.id}>
                         {c.name}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
-              <div>
+              <div className="space-y-2 span-full">
                 <Label className="text-gray-300">Due Date</Label>
                 <Input
                   type="date"
                   value={form.due_date ?? ""}
                   onChange={(e) => setForm({ ...form, due_date: e.target.value || null })}
-                  className="mt-1 bg-white/5 border-white/10 text-white"
+                  className={adminFieldClass}
                 />
               </div>
-              <div>
+              <div className="space-y-2 span-full">
                 <Label className="text-gray-300">Notes</Label>
                 <Textarea
                   value={form.notes ?? ""}
                   onChange={(e) => setForm({ ...form, notes: e.target.value })}
                   rows={2}
-                  className="mt-1 bg-white/5 border-white/10 text-white"
+                  className={adminFieldClass}
                 />
               </div>
+              <div className="span-full pt-1">
               <Button
                 type="submit"
                 disabled={saving}
-                className="w-full bg-gradient-to-r from-[#cd3f2c] to-[#db7d30]"
+                className={`w-full ${adminBtnPrimaryClass}`}
               >
                 {saving ? "Saving…" : "Add Record"}
               </Button>
+              </div>
             </form>
           </DialogContent>
         </Dialog>
         }
       />
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="admin-stat-grid-4">
         {[
           { label: "Invoiced", value: formatZAR(stats.totalInvoiced), icon: DollarSign },
           { label: "Collected", value: formatZAR(stats.totalPaid), icon: TrendingUp },
           { label: "Expenses", value: formatZAR(stats.totalExpenses), icon: TrendingDown },
           { label: "Net Revenue", value: formatZAR(netRevenue), icon: Clock, highlight: true },
         ].map((s) => (
-          <Card
+          <div
             key={s.label}
-            className={`${adminCardClass} p-5 min-h-[108px] flex flex-col justify-between ${
-              s.highlight ? "bg-gradient-to-br from-[#cd3f2c]/10 to-[#db7d30]/5 border-[#db7d30]/20" : ""
-            }`}
+            className={`admin-finance-stat admin-card ${s.highlight ? "border-[rgba(212,160,23,0.25)]" : ""}`}
           >
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-gray-400 text-[11px] uppercase tracking-wider">{s.label}</p>
+            <div className="admin-finance-stat-label">
+              <span>{s.label}</span>
               <s.icon className="w-4 h-4 text-gray-500 shrink-0" />
             </div>
-            <p className="text-white text-xl font-bold tabular-nums leading-tight mt-3">{s.value}</p>
-          </Card>
+            <p className="admin-finance-stat-value">{s.value}</p>
+          </div>
         ))}
       </div>
 
-      <Card className={`${adminCardClass} overflow-hidden mt-2`}>
+      <AdminTableWrap>
+      <Card className={`${adminCardClass} overflow-hidden`}>
         <Table>
           <TableHeader>
             <TableRow className="border-white/10 hover:bg-transparent">
@@ -284,9 +277,9 @@ export function AdminFinancePage() {
                           {r.status}
                         </Badge>
                       </SelectTrigger>
-                      <SelectContent className="bg-gray-900 border-white/10">
+                      <SelectContent>
                         {(["pending", "paid", "overdue", "cancelled"] as FinanceStatus[]).map((s) => (
-                          <SelectItem key={s} value={s} className="text-white capitalize text-xs">
+                          <SelectItem key={s} value={s} className="capitalize text-xs">
                             {s}
                           </SelectItem>
                         ))}
@@ -312,6 +305,7 @@ export function AdminFinancePage() {
           </TableBody>
         </Table>
       </Card>
-    </div>
+      </AdminTableWrap>
+    </AdminPage>
   );
 }

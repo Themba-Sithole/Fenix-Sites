@@ -58,7 +58,7 @@ function formatZAR(amount: number) {
 }
 
 export function AdminDashboardPage() {
-  const { profile, hasRole } = useAuth();
+  const { hasRole } = useAuth();
   const {
     projects,
     clients,
@@ -121,7 +121,6 @@ export function AdminDashboardPage() {
     [hasRole]
   );
 
-  const displayName = profile?.full_name ?? profile?.email?.split("@")[0] ?? "Admin";
   const today = useMemo(
     () =>
       new Date().toLocaleDateString("en-ZA", {
@@ -155,7 +154,7 @@ export function AdminDashboardPage() {
           <div className="min-w-0 space-y-1.5">
             <p className="text-[#d4a017] text-[11px] uppercase tracking-[0.2em] font-medium">Overview</p>
             <h1 className="admin-heading text-white">
-              Welcome back, <span className="admin-gold-text">{displayName}</span>
+              Welcome back <span className="admin-gold-text">boss</span>
             </h1>
             <p className="text-gray-500 text-sm">{today}</p>
           </div>

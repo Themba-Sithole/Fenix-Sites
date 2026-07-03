@@ -56,7 +56,7 @@ export function AdminLoginPage() {
           <img
             src="/fenix-logo.png"
             alt="Fenix Sites"
-            className="h-20 w-auto object-contain mx-auto mb-4"
+            className="admin-login-logo"
           />
           <h1 className="admin-heading text-white text-2xl mb-1">Command Center</h1>
           <p className="text-gray-500 text-sm">Sign in with your team account</p>

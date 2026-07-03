@@ -102,7 +102,7 @@ export function AdminProjectsPage() {
                 <img
                   src={project.image_url}
                   alt=""
-                  className="w-full sm:w-20 h-14 object-cover rounded-lg shrink-0"
+                  className="admin-project-thumb"
                 />
               )}
               <div className="flex-1 min-w-0">

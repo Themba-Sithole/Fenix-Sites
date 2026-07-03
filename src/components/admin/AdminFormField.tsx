@@ -82,12 +82,7 @@ export function AdminPageHeader({
   className,
 }: AdminPageHeaderProps) {
   return (
-    <header
-      className={cn(
-        "flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6 pb-2",
-        className
-      )}
-    >
+    <header className={cn("admin-page-header", className)}>
       <div className="min-w-0 flex-1 space-y-1.5">
         {eyebrow && (
           <p className="text-[#d4a017] text-[11px] uppercase tracking-[0.2em] font-medium">{eyebrow}</p>
@@ -100,7 +95,7 @@ export function AdminPageHeader({
         )}
       </div>
       {actions && (
-        <div className="flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto">{actions}</div>
+        <div className="admin-page-header-actions">{actions}</div>
       )}
     </header>
   );
