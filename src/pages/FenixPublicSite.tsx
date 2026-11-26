@@ -144,11 +144,7 @@ function screenshot(url: string) {
 function Brand({ compact = false }: { compact?: boolean }) {
   return (
     <div className={`brand ${compact ? 'brand--compact' : ''}`} aria-label="Fenix Sites">
-      <span className="brand-mark" aria-hidden="true">
-        <span />
-      </span>
-      <span>FENIX</span>
-      <small>SITES</small>
+      <img src="/fenix-lockup.png" alt="Fenix Sites" width="192" height="182" style={{ width: compact ? 90 : 58, height: "auto" }} />
     </div>
   )
 }
@@ -665,6 +661,17 @@ export default function FenixPublicSite() {
   const routerNavigate = useNavigate()
   const path = location.pathname.replace(/^\/|\/$/g, '')
   const view: View = path === 'portfolio' ? 'work' : ['work', 'services', 'about', 'contact'].includes(path) ? path as View : 'home'
+  useEffect(() => {
+    const path = view === 'home' ? '/' : view === 'work' ? '/portfolio' : '/' + view
+    let link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
+    if (!link) {
+      link = document.createElement('link')
+      link.rel = 'canonical'
+      document.head.appendChild(link)
+    }
+    link.href = 'https://fenixsites.co.za' + path
+    return () => link.remove()
+  }, [view])
   const project = location.hash === '#project'
     ? projects.find((item) => item.name === location.state?.project) ?? null
     : null
@@ -704,4 +711,3 @@ export default function FenixPublicSite() {
     </div>
   )
 }
-
