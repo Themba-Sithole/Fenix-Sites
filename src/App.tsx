@@ -1,16 +1,11 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import { Header } from "./components/Header";
-import { Footer } from "./components/Footer";
 import { ScrollToTop } from "./components/ScrollToTop";
 import { AuthProvider } from "./context/AuthContext";
 import { ProtectedRoute } from "./admin/ProtectedRoute";
 import { RequireRole } from "./admin/RequireRole";
-import { HomePage } from "./pages/HomePage";
-import { ServicesPage } from "./pages/ServicesPage";
-import { PortfolioPage } from "./pages/PortfolioPage";
-import { AboutPage } from "./pages/AboutPage";
-import { ContactPage } from "./pages/ContactPage";
+
+const FenixPublicSite = lazy(() => import("./pages/FenixPublicSite"));
 
 const AdminLayout = lazy(() =>
   import("./admin/AdminLayout").then((m) => ({ default: m.AdminLayout }))
@@ -57,24 +52,6 @@ function AdminFallback() {
     <div className="min-h-screen bg-gray-950 flex items-center justify-center">
       <div className="w-8 h-8 border-2 border-[#db7d30] border-t-transparent rounded-full animate-spin" />
     </div>
-  );
-}
-
-function PublicLayout() {
-  return (
-    <>
-      <Header />
-      <main>
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/services" element={<ServicesPage />} />
-          <Route path="/portfolio" element={<PortfolioPage />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/contact" element={<ContactPage />} />
-        </Routes>
-      </main>
-      <Footer />
-    </>
   );
 }
 
@@ -186,7 +163,7 @@ export default function App() {
                 />
                 <Route path="settings" element={<AdminSettingsPage />} />
               </Route>
-              <Route path="/*" element={<PublicLayout />} />
+              <Route path="/*" element={<FenixPublicSite />} />
             </Routes>
           </Suspense>
         </div>
@@ -194,3 +171,4 @@ export default function App() {
     </AuthProvider>
   );
 }
+

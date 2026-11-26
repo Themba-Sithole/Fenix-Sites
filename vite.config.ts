@@ -61,7 +61,6 @@ export default defineConfig(({ mode }) => {
       rollupOptions: {
         output: {
           manualChunks: {
-            spline: ['@splinetool/react-spline'],
             supabase: ['@supabase/supabase-js'],
             motion: ['motion'],
           },

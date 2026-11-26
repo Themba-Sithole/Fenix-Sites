@@ -1,0 +1,707 @@
+import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { submitInquiry } from '../hooks/useInquiries'
+import { deliverContact } from '../lib/deliverContact'
+import './FenixPublicSite.css'
+
+type View = 'home' | 'work' | 'services' | 'about' | 'contact'
+type Filter = 'All Work' | 'Websites' | 'E-commerce' | 'Web Apps'
+
+type Project = {
+  name: string
+  category: string
+  filter: Exclude<Filter, 'All Work'>
+  url: string
+  description: string
+  tone: string
+  action?: string
+}
+
+const projects: Project[] = [
+  {
+    name: 'NewTech Global',
+    category: 'Security & technology installation',
+    filter: 'Websites',
+    url: 'https://newtechglobalinstallations.co.za/',
+    description: 'A service-led website for integrated security, networking and technology installations.',
+    tone: '#93d8ff',
+  },
+  {
+    name: 'Nexora',
+    category: 'Construction website',
+    filter: 'Websites',
+    url: 'https://nexora-sable-two.vercel.app/',
+    description: 'A confident digital presence built around construction capability and project delivery.',
+    tone: '#d9a649',
+  },
+  {
+    name: 'ChikwamaPay',
+    category: 'Fintech website',
+    filter: 'Websites',
+    url: 'https://www.chikwamapay.com/',
+    description: 'A clear product experience for a financial technology brand making payments more accessible.',
+    tone: '#66e1b6',
+  },
+  {
+    name: 'Prime Ledger Accounting',
+    category: 'Professional services website',
+    filter: 'Websites',
+    url: 'https://prime-ledger-accounting.vercel.app/',
+    description: 'A polished professional-services site that makes accounting support simple to navigate.',
+    tone: '#aabdf6',
+  },
+  {
+    name: 'D-S Panel Shop',
+    category: 'Automotive services website',
+    filter: 'Websites',
+    url: 'https://ds-panel-shop.vercel.app/',
+    description: 'An automotive services website focused on repair expertise and straightforward enquiries.',
+    tone: '#ee5d4d',
+  },
+  {
+    name: 'Scatterlings of Africa',
+    category: 'E-commerce',
+    filter: 'E-commerce',
+    url: 'https://scatterlingsofafrica.shop/',
+    description: 'A richly branded online shop designed to let an expressive product catalogue lead.',
+    tone: '#d19e66',
+  },
+  {
+    name: 'The Standard Barber',
+    category: 'Local business website',
+    filter: 'Websites',
+    url: 'https://the-standard-barber.vercel.app/',
+    description: 'A sharp local-business website for services, atmosphere and booking intent.',
+    tone: '#e8d7b1',
+  },
+  {
+    name: 'ECG TJNC Cape Town',
+    category: 'Church & community website',
+    filter: 'Websites',
+    url: 'https://ecg-church.vercel.app/',
+    description: 'A community hub organised around events, ministries, service times and livestream access.',
+    tone: '#bc93ff',
+  },
+  {
+    name: 'Company Partners',
+    category: 'Corporate website',
+    filter: 'Websites',
+    url: 'https://company-partners-six.vercel.app/',
+    description: 'A structured corporate website that presents services and business information with clarity.',
+    tone: '#7cb9ee',
+  },
+  {
+    name: 'TapNGo Verify',
+    category: 'Software product marketing',
+    filter: 'Web Apps',
+    url: 'https://tapngoverify.vercel.app/',
+    description: 'A focused product marketing site introducing a digital verification experience.',
+    tone: '#6ee7ce',
+  },
+  {
+    name: 'HoopZone',
+    category: 'Sports web app',
+    filter: 'Web Apps',
+    url: 'https://thebasketballapp.vercel.app/',
+    description: 'A sign-in-led basketball product experience for players and the wider hoops community.',
+    tone: '#ff7d32',
+    action: 'Open App',
+  },
+  {
+    name: 'Hidiobs',
+    category: 'Website project',
+    filter: 'Websites',
+    url: 'https://hidiobs.com/',
+    description: 'A website project. Further project details are still to be confirmed.',
+    tone: '#d6d2c7',
+  },
+]
+
+const featuredNames = ['NewTech Global', 'ChikwamaPay', 'HoopZone']
+const featureProjects = featuredNames.map((name) => projects.find((project) => project.name === name)!)
+const filters: Filter[] = ['All Work', 'Websites', 'E-commerce', 'Web Apps']
+const serviceOptions = [
+  'Website design & development',
+  'Software development',
+  'Graphic Design',
+  'Printing Services',
+  'Digital Marketing',
+]
+
+const icons = {
+  arrow: (
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" /></svg>
+  ),
+  external: (
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5h8v8M15 5 5 15" /></svg>
+  ),
+}
+
+function screenshot(url: string) {
+  return `https://s.wordpress.com/mshots/v1/${encodeURIComponent(url)}?w=1400`
+}
+
+function Brand({ compact = false }: { compact?: boolean }) {
+  return (
+    <div className={`brand ${compact ? 'brand--compact' : ''}`} aria-label="Fenix Sites">
+      <span className="brand-mark" aria-hidden="true">
+        <span />
+      </span>
+      <span>FENIX</span>
+      <small>SITES</small>
+    </div>
+  )
+}
+
+function ArrowLink({
+  children,
+  onClick,
+  external,
+  href,
+  className = '',
+}: {
+  children: React.ReactNode
+  onClick?: () => void
+  external?: boolean
+  href?: string
+  className?: string
+}) {
+  if (href) {
+    return (
+      <a className={`arrow-link ${className}`} href={href} target={external ? '_blank' : undefined} rel={external ? 'noreferrer' : undefined}>
+        <span>{children}</span>{external ? icons.external : icons.arrow}
+      </a>
+    )
+  }
+  return <button className={`arrow-link ${className}`} onClick={onClick}><span>{children}</span>{icons.arrow}</button>
+}
+
+function Header({ current, navigate }: { current: View; navigate: (view: View, anchor?: string) => void }) {
+  const [open, setOpen] = useState(false)
+  const links: { label: string; view: View }[] = [
+    { label: 'Work', view: 'work' },
+    { label: 'Services', view: 'services' },
+    { label: 'About', view: 'about' },
+    { label: 'Contact', view: 'contact' },
+  ]
+  const go = (view: View) => {
+    setOpen(false)
+    navigate(view)
+  }
+  return (
+    <header className="site-header">
+      <button className="brand-button" onClick={() => go('home')} aria-label="Fenix Sites home"><Brand /></button>
+      <nav className="desktop-nav" aria-label="Main navigation">
+        {links.map((link) => (
+          <button className={current === link.view ? 'active' : ''} onClick={() => go(link.view)} key={link.view}>{link.label}</button>
+        ))}
+      </nav>
+      <button className="header-cta" onClick={() => go('contact')}>Start a project {icons.arrow}</button>
+      <button className={`menu-button ${open ? 'is-open' : ''}`} onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Toggle menu">
+        <span /><span />
+      </button>
+      {open && (
+        <div className="mobile-menu">
+          <div className="mobile-menu-number">Menu / 05</div>
+          <nav aria-label="Mobile navigation">
+            <button onClick={() => go('home')}>Home <span>01</span></button>
+            {links.map((link, index) => <button key={link.view} onClick={() => go(link.view)}>{link.label} <span>0{index + 2}</span></button>)}
+          </nav>
+          <div className="mobile-menu-contact">
+            <a href="mailto:tjsgamerspro1@gmail.com">tjsgamerspro1@gmail.com</a>
+            <a href="tel:+27623347216">+27 62 334 7216</a>
+          </div>
+        </div>
+      )}
+    </header>
+  )
+}
+
+function ProjectCard({ project, large = false, onOpen }: { project: Project; large?: boolean; onOpen: () => void }) {
+  return (
+    <article className={`project-card project-card--${project.name.toLowerCase().replaceAll(' ', '-')} ${large ? 'project-card--large' : ''}`} style={{ '--project-tone': project.tone } as React.CSSProperties}>
+      <button className="project-image" onClick={onOpen} aria-label={`View ${project.name} project details`}>
+        <img src={screenshot(project.url)} alt={`${project.name} website homepage preview`} loading={large ? 'eager' : 'lazy'} />
+        <span className="project-open">View project {icons.arrow}</span>
+      </button>
+      <div className="project-meta">
+        <div>
+          <p>{project.category}</p>
+          <button onClick={onOpen}><h3>{project.name}</h3></button>
+          <button className="case-study-link" onClick={onOpen}>View case study {icons.arrow}</button>
+        </div>
+        <a href={project.url} target="_blank" rel="noreferrer" aria-label={`${project.action || 'Visit live site'}: ${project.name}`}>
+          {project.action || 'Visit live site'} {icons.external}
+        </a>
+      </div>
+    </article>
+  )
+}
+
+function ProjectModal({ project, close }: { project: Project; close: () => void }) {
+  useEffect(() => {
+    const key = (event: KeyboardEvent) => event.key === 'Escape' && close()
+    document.addEventListener('keydown', key)
+    return () => document.removeEventListener('keydown', key)
+  }, [close])
+  return (
+    <div className="modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && close()}>
+      <article className="project-modal" role="dialog" aria-modal="true" aria-labelledby="project-title">
+        <button className="modal-close" onClick={close} aria-label="Close project details">Close <span>×</span></button>
+        <div className="modal-image" style={{ '--project-tone': project.tone } as React.CSSProperties}>
+          <img src={screenshot(project.url)} alt={`${project.name} website preview`} />
+        </div>
+        <div className="modal-copy">
+          <p className="eyebrow">{project.category}</p>
+          <h2 id="project-title">{project.name}</h2>
+          <div className="modal-story">
+            <div><span>The brief</span><p>Give this {project.category.toLowerCase()} a clear, credible digital home that helps visitors understand the offer.</p></div>
+            <div><span>The experience</span><p>{project.description}</p></div>
+            <div><span>Explore</span><p>Open the public project to see the live navigation, content and responsive experience.</p></div>
+          </div>
+          <ArrowLink href={project.url} external>{project.action || 'Visit live site'}</ArrowLink>
+        </div>
+      </article>
+    </div>
+  )
+}
+
+function Hero({ navigate }: { navigate: (view: View) => void }) {
+  return (
+    <section className="hero">
+      <div className="hero-layout">
+        <div className="hero-copy">
+          <h1><span>Built to make</span><span>an <em>impact.</em></span></h1>
+          <p>We build websites and software, design brands, and bring campaigns to life through print and digital marketing.</p>
+          <div className="hero-actions">
+            <button className="button button--ember" onClick={() => navigate('work')}>Explore our work {icons.arrow}</button>
+            <button className="button button--ghost" onClick={() => navigate('contact')}>Start a project</button>
+          </div>
+        </div>
+        <div className="hero-sculpture">
+          <img src="/images/fenix-sculpture.webp" alt="The Fenix flame mark reimagined as a dark brushed-metal sculpture with an ember-lit core" />
+          <span className="sculpture-label">The Fenix mark / forged for impact</span>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function Home({ navigate, openProject }: { navigate: (view: View, anchor?: string) => void; openProject: (project: Project) => void }) {
+  return (
+    <>
+      <Hero navigate={navigate} />
+      <section className="home-capabilities">
+        <article className="home-capability home-capability--digital">
+          <h2>Web &<br />Software</h2>
+          <p>Websites, e-commerce and custom software designed to make the business easier to understand and use.</p>
+          <ArrowLink onClick={() => navigate('services', 'web-software')}>Explore web & software</ArrowLink>
+        </article>
+        <article className="home-capability home-capability--marketing">
+          <h2>Fenix Sites<br /><em>Marketing</em></h2>
+          <p>Graphic design, physical print and digital campaigns built as one connected visual system.</p>
+          <ArrowLink onClick={() => navigate('services', 'marketing')}>Explore marketing</ArrowLink>
+        </article>
+      </section>
+      <section className="work-preview section-shell">
+        <div className="section-heading">
+          <div><h2>Work that<br /><em>holds attention.</em></h2></div>
+          <p>One business website, one fintech brand and one software product — a focused view of the range.</p>
+        </div>
+        <div className="featured-grid featured-grid--three">
+          {featureProjects.map((project, index) => <ProjectCard project={project} large={index === 0} key={project.name} onOpen={() => openProject(project)} />)}
+        </div>
+        <button className="view-all-button" onClick={() => navigate('work')}><span>View all work</span><span>12 projects</span>{icons.arrow}</button>
+      </section>
+      <section className="home-marketing">
+        <div className="home-marketing-intro section-shell">
+          <div>
+            <h2>One idea.<br />Every <em>surface.</em></h2>
+          </div>
+          <p>We carry the same visual idea from a tactile printed piece into the digital formats that take it further.</p>
+        </div>
+        <div className="marketing-editorial section-shell">
+          <div className="marketing-art">
+            <img src="/images/marketing-spread.webp" alt="Sample creative showing one ember-orange visual system across a poster, flyer and social campaign formats" loading="lazy" />
+            <span>Illustrative sample creative</span>
+          </div>
+          <div className="marketing-links">
+            <article>
+              <button onClick={() => navigate('services', 'graphic-design')}><h3>Graphic Design</h3>{icons.arrow}</button>
+              <p>Identity and layout work for posters, flyers, cards and logos.</p>
+            </article>
+            <article>
+              <button onClick={() => navigate('services', 'printing')}><h3>Printing Services</h3>{icons.arrow}</button>
+              <p>Glossy prints, posters and banners produced for the physical world.</p>
+            </article>
+            <article>
+              <button onClick={() => navigate('services', 'digital-marketing')}><h3>Digital Marketing</h3>{icons.arrow}</button>
+              <p>Social management and advertising that extends the campaign.</p>
+            </article>
+            <ArrowLink onClick={() => navigate('services', 'marketing')}>Explore Fenix Sites Marketing</ArrowLink>
+          </div>
+        </div>
+      </section>
+      <ContactBanner navigate={navigate} showLabel={false} />
+    </>
+  )
+}
+
+function WorkPage({ openProject }: { openProject: (project: Project) => void }) {
+  const [filter, setFilter] = useState<Filter>('All Work')
+  const visible = useMemo(() => filter === 'All Work' ? projects : projects.filter((project) => project.filter === filter), [filter])
+  return (
+    <main className="page">
+      <section className="page-intro section-shell">
+        <p className="eyebrow">Portfolio / 12 projects</p>
+        <h1>Selected work,<br /><em>built to work.</em></h1>
+        <p>Websites, online stores and digital products across technology, finance, construction, community and culture.</p>
+      </section>
+      <section className="work-list section-shell">
+        <div className="filter-bar" aria-label="Filter portfolio">
+          {filters.map((item) => <button key={item} className={filter === item ? 'active' : ''} onClick={() => setFilter(item)}>{item}<sup>{item === 'All Work' ? projects.length : projects.filter((p) => p.filter === item).length}</sup></button>)}
+        </div>
+        <div className="all-work-grid">
+          {visible.map((project, index) => <ProjectCard project={project} large={index % 5 === 0} key={project.name} onOpen={() => openProject(project)} />)}
+        </div>
+      </section>
+    </main>
+  )
+}
+
+const serviceGroups = [
+  {
+    number: '01',
+    eyebrow: 'Fenix Sites / Web & Software',
+    title: 'Website design & development',
+    copy: 'Responsive, high-performance websites designed around a clear message and a useful customer journey.',
+    items: ['Business websites', 'Landing pages', 'E-commerce', 'Mobile-first builds', 'SEO-ready foundations', 'Hosting & domain management'],
+  },
+  {
+    number: '02',
+    eyebrow: 'Fenix Sites / Web & Software',
+    title: 'Software development',
+    copy: 'Focused digital products and business tools with interfaces people can understand and use.',
+    items: ['Web applications', 'Business tools', 'Booking systems', 'Product interfaces', 'API integrations', 'Ongoing support'],
+  },
+]
+
+function ServicesPage({ navigate, inquire }: { navigate: (view: View, anchor?: string) => void; inquire: (service: string) => void }) {
+  return (
+    <main className="page services-page">
+      <section className="page-intro section-shell">
+        <p className="eyebrow">Capabilities / From build to reach</p>
+        <h1>Everything it takes<br />to <em>show up well.</em></h1>
+        <p>Fenix Sites combines digital build expertise with a dedicated marketing division for brand, print and campaign execution.</p>
+      </section>
+      <section className="service-rows section-shell" id="web-software">
+        {serviceGroups.map((service) => (
+          <article className="service-row" key={service.number}>
+            <div className="service-number">{service.number}</div>
+            <div><p className="eyebrow">{service.eyebrow}</p><h2>{service.title}</h2></div>
+            <div>
+              <p>{service.copy}</p>
+              <ul>{service.items.map((item) => <li key={item}>{item}</li>)}</ul>
+              <ArrowLink onClick={() => inquire(service.title === 'Software development' ? 'Software development' : 'Website design & development')}>Enquire about this service</ArrowLink>
+            </div>
+          </article>
+        ))}
+      </section>
+      <section className="marketing-intro section-shell" id="marketing">
+        <div className="marketing-glow" aria-hidden="true" />
+        <p className="eyebrow">Fenix Sites Marketing</p>
+        <h2>From a sharper identity<br />to a <em>wider audience.</em></h2>
+        <p>A connected creative division for businesses that need design made, materials printed and campaigns put into market.</p>
+      </section>
+      <section className="marketing-services section-shell">
+        <ServiceFeature
+          number="03"
+          title="Graphic Design"
+          image="/images/brand-design.webp"
+          alt="Illustrative example of an identity and editorial layout system"
+          copy="Clear, versatile visual design across the pieces your business uses every day."
+          items={['Poster design', 'Pamphlet and flyer design', 'Birthday card design', 'Logo design']}
+          id="graphic-design"
+          onInquire={() => inquire('Graphic Design')}
+        />
+        <ServiceFeature
+          number="04"
+          title="Printing Services"
+          image="/images/printing.webp"
+          alt="Illustrative example of glossy print, poster and banner finishes"
+          copy="Design-ready physical output with practical choices for format, finish and scale."
+          items={['Glossy paper printing', 'Poster printing in A4, A3 and A2', 'Banner printing', 'Printing of custom designs']}
+          id="printing"
+          onInquire={() => inquire('Printing Services')}
+          reverse
+        />
+        <ServiceFeature
+          number="05"
+          title="Digital Marketing"
+          image="/images/digital-marketing.webp"
+          alt="Illustrative example of coordinated digital campaign creative across formats"
+          copy="Coordinated campaigns that keep your business visible and your message consistent."
+          items={['Social media management', 'Business advertising', 'Brand awareness and client exposure']}
+          id="digital-marketing"
+          onInquire={() => inquire('Digital Marketing')}
+        />
+      </section>
+      <ContactBanner navigate={navigate} />
+    </main>
+  )
+}
+
+function ServiceFeature({ number, title, image, alt, copy, items, id, onInquire, reverse = false }: { number: string; title: string; image: string; alt: string; copy: string; items: string[]; id: string; onInquire: () => void; reverse?: boolean }) {
+  return (
+    <article className={`service-feature ${reverse ? 'service-feature--reverse' : ''}`} id={id}>
+      <div className="service-photo"><img src={image} alt={alt} loading="lazy" /><span>Illustrative service example</span></div>
+      <div className="service-feature-copy">
+        <p className="eyebrow">Marketing service / {number}</p>
+        <h2>{title}</h2>
+        <p>{copy}</p>
+        <ul>{items.map((item) => <li key={item}><span>↳</span>{item}</li>)}</ul>
+        <ArrowLink onClick={onInquire}>Enquire about {title}</ArrowLink>
+      </div>
+    </article>
+  )
+}
+
+function AboutPage({ navigate }: { navigate: (view: View) => void }) {
+  return (
+    <main className="page about-page">
+      <section className="page-intro section-shell">
+        <p className="eyebrow">About / Fenix Sites</p>
+        <h1>One agency for the build,<br />the brand, and <em>the launch.</em></h1>
+      </section>
+      <section className="about-manifesto section-shell">
+        <div className="manifesto-mark"><div className="ember-core"><span /></div></div>
+        <div>
+          <p className="lead">Fenix Sites is a Cape Town agency bringing web development, software, creative design, printing and marketing together.</p>
+          <div className="manifesto-columns">
+            <p>Clients hire us to build the digital product, create the visual system around it, produce the physical pieces and put the message in front of more people.</p>
+            <p>That joined-up approach keeps the work clear. Fewer handovers. Less drift. One team looking at how the whole business shows up.</p>
+          </div>
+        </div>
+      </section>
+      <section className="principles section-shell">
+        <p className="eyebrow">How we work</p>
+        <div className="principle-grid principle-grid--four">
+          <article><span>01 / Understand</span><h3>Read the brief</h3><p>Define the audience, the offer and what the work needs to achieve before choosing the format.</p></article>
+          <article><span>02 / Design</span><h3>Shape the idea</h3><p>Build a visual direction that can hold together across a website, identity and campaign.</p></article>
+          <article><span>03 / Build</span><h3>Make it useful</h3><p>Turn the direction into a fast, accessible digital product and practical creative materials.</p></article>
+          <article><span>04 / Launch</span><h3>Take it live</h3><p>Put the website, print and digital campaign into market as one connected experience.</p></article>
+        </div>
+      </section>
+      <section className="breadth section-shell">
+        <p className="eyebrow">Breadth, not buzzwords</p>
+        <h2>From a security installer to a fintech product. From an online shop to a basketball app.</h2>
+        <ArrowLink onClick={() => navigate('work')}>See the portfolio</ArrowLink>
+      </section>
+      <ContactBanner navigate={navigate} />
+    </main>
+  )
+}
+
+function ContactPage({ preselected }: { preselected: string[] }) {
+  const submitting = useRef(false)
+  const [selected, setSelected] = useState<string[]>(preselected)
+  const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle')
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const printing = selected.includes('Printing Services')
+
+  const toggleService = (service: string) => {
+    setSelected((current) => current.includes(service) ? current.filter((item) => item !== service) : [...current, service])
+  }
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (submitting.current) return
+    const form = event.currentTarget
+    const data = new FormData(form)
+    const nextErrors: Record<string, string> = {}
+    if (!String(data.get('name') || '').trim()) nextErrors.name = 'Please tell us your name.'
+    const email = String(data.get('email') || '').trim()
+    if (!email) nextErrors.email = 'Please add your email address.'
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) nextErrors.email = 'Enter a valid email address.'
+    if (!selected.length) nextErrors.services = 'Choose at least one service.'
+    if (!String(data.get('brief') || '').trim()) nextErrors.brief = 'Give us a short outline of the project.'
+    setErrors(nextErrors)
+    if (Object.keys(nextErrors).length) return
+    submitting.current = true
+    setStatus('sending')
+    const printFields = [
+      ['Print type', 'print_type'],
+      ['Size', 'print_size'],
+      ['Quantity', 'quantity'],
+    ]
+    const details = [
+      data.get('business') && ['Business', data.get('business')],
+      ...(printing ? printFields.map(([label, key]) => data.get(key) && [label, data.get(key)]) : []),
+      printing && data.get('artwork') && ['Artwork', data.get('artwork') === 'ready' ? 'Supplied' : 'Design needed'],
+    ].filter(Boolean).map((item) => (item as string[]).join(': '))
+    try {
+      await deliverContact({
+        name: String(data.get('name')).trim(),
+        email,
+        phone: null,
+        budget: null,
+        service: selected.join(', '),
+        message: [String(data.get('brief')).trim(), ...details].join('\n'),
+      }, submitInquiry)
+      setStatus('success')
+      form.reset()
+      setSelected([])
+    } catch {
+      setStatus('error')
+    } finally {
+      submitting.current = false
+    }
+  }
+
+  return (
+    <main className="page contact-page">
+      <section className="contact-layout section-shell">
+        <div className="contact-intro">
+          <p className="eyebrow">Start a project / Cape Town</p>
+          <h1>What are we<br /><em>building?</em></h1>
+          <p>Tell us what you need, where you are in the process and what a good outcome looks like.</p>
+          <div className="contact-direct">
+            <a href="mailto:tjsgamerspro1@gmail.com">tjsgamerspro1@gmail.com</a>
+            <a href="tel:+27623347216">+27 62 334 7216</a>
+            <span>Hout Bay, Cape Town<br />South Africa</span>
+          </div>
+        </div>
+        <form className="contact-form" onSubmit={submit} noValidate>
+          <div className="field-grid">
+            <Field label="Your name" name="name" required error={errors.name} placeholder="Name" />
+            <Field label="Email address" name="email" type="email" required error={errors.email} placeholder="you@business.com" />
+          </div>
+          <Field label="Business name" name="business" placeholder="Company or brand" />
+          <fieldset className={errors.services ? 'has-error' : ''}>
+            <legend>What can we help with? <span>Select all that apply</span></legend>
+            <div className="service-selector">
+              {serviceOptions.map((service) => (
+                <label key={service} className={selected.includes(service) ? 'selected' : ''}>
+                  <input type="checkbox" checked={selected.includes(service)} onChange={() => toggleService(service)} />
+                  <span>{service}</span><b>{selected.includes(service) ? '✓' : '+'}</b>
+                </label>
+              ))}
+            </div>
+            {errors.services && <p className="field-error">{errors.services}</p>}
+          </fieldset>
+          {printing && (
+            <div className="print-options">
+              <p className="eyebrow">Printing details / Optional</p>
+              <div className="field-grid field-grid--three">
+                <Field label="Print type" name="print_type" placeholder="Poster, banner…" />
+                <Field label="Size" name="print_size" placeholder="A4, A3, A2…" />
+                <Field label="Quantity" name="quantity" type="number" placeholder="How many?" />
+              </div>
+              <fieldset>
+                <legend>Artwork</legend>
+                <div className="radio-row">
+                  <label><input type="radio" name="artwork" value="ready" /> I have artwork ready</label>
+                  <label><input type="radio" name="artwork" value="design" /> I need it designed</label>
+                </div>
+              </fieldset>
+            </div>
+          )}
+          <label className={`field ${errors.brief ? 'has-error' : ''}`}>
+            <span>Project brief</span>
+            <textarea name="brief" rows={5} placeholder="What are you looking to make, and when do you need it?" />
+            {errors.brief && <small className="field-error">{errors.brief}</small>}
+          </label>
+          <button className="submit-button" type="submit" disabled={status === 'sending'}>
+            <span>{status === 'sending' ? 'Sending enquiry…' : 'Send project enquiry'}</span>{icons.arrow}
+          </button>
+          <div className="form-status" aria-live="polite">
+            {status === 'success' && <p className="success">Your enquiry was sent. Fenix Sites will get back to you.</p>}
+            {status === 'error' && <p className="error">We couldn’t send that. Please try again or email us directly.</p>}
+          </div>
+        </form>
+      </section>
+    </main>
+  )
+}
+
+function Field({ label, name, type = 'text', required, error, placeholder }: { label: string; name: string; type?: string; required?: boolean; error?: string; placeholder: string }) {
+  return (
+    <label className={`field ${error ? 'has-error' : ''}`}>
+      <span>{label}{required && ' *'}</span>
+      <input name={name} type={type} placeholder={placeholder} />
+      {error && <small className="field-error">{error}</small>}
+    </label>
+  )
+}
+
+function ContactBanner({ navigate, showLabel = true }: { navigate: (view: View) => void; showLabel?: boolean }) {
+  return (
+    <section className="contact-banner">
+      {showLabel && <p className="eyebrow">Have something in mind?</p>}
+      <button onClick={() => navigate('contact')}><span>Let’s build it.</span>{icons.arrow}</button>
+    </section>
+  )
+}
+
+function Footer({ navigate }: { navigate: (view: View, anchor?: string) => void }) {
+  return (
+    <footer className="footer section-shell">
+      <div className="footer-top">
+        <Brand />
+        <p>Websites, software, brand, print and digital marketing — built in Cape Town.</p>
+      </div>
+      <div className="footer-grid">
+        <div><p className="footer-label">Explore</p><button onClick={() => navigate('work')}>Work</button><button onClick={() => navigate('services')}>Services</button><button onClick={() => navigate('about')}>About</button><button onClick={() => navigate('contact')}>Contact</button></div>
+        <div><p className="footer-label">Services</p><button onClick={() => navigate('services')}>Web & Software</button><button onClick={() => navigate('services', 'marketing')}>Graphic Design</button><button onClick={() => navigate('services', 'marketing')}>Printing Services</button><button onClick={() => navigate('services', 'marketing')}>Digital Marketing</button></div>
+        <div><p className="footer-label">Contact</p><a href="mailto:tjsgamerspro1@gmail.com">tjsgamerspro1@gmail.com</a><a href="tel:+27623347216">+27 62 334 7216</a><span>Hout Bay, Cape Town</span></div>
+        <div><p className="footer-label">Social</p><a href="https://www.instagram.com/fenixsite/" target="_blank" rel="noreferrer">Instagram ↗</a><a href="https://www.facebook.com/profile.php?id=61584104951139" target="_blank" rel="noreferrer">Facebook ↗</a><a href="https://www.linkedin.com/company/fenix-sites/" target="_blank" rel="noreferrer">LinkedIn ↗</a></div>
+      </div>
+      <div className="footer-bottom"><span>© {new Date().getFullYear()} Fenix Sites</span><span>Independent digital agency</span><button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>Back to top ↑</button></div>
+    </footer>
+  )
+}
+
+export default function FenixPublicSite() {
+  const location = useLocation()
+  const routerNavigate = useNavigate()
+  const path = location.pathname.replace(/^\/|\/$/g, '')
+  const view: View = path === 'portfolio' ? 'work' : ['work', 'services', 'about', 'contact'].includes(path) ? path as View : 'home'
+  const project = location.hash === '#project'
+    ? projects.find((item) => item.name === location.state?.project) ?? null
+    : null
+  const preselected: string[] = location.state?.preselected ?? []
+  const navigate = (next: View, anchor?: string) => {
+    const pathname = next === 'home' ? '/' : next === 'work' ? '/portfolio' : '/' + next
+    routerNavigate({ pathname, hash: anchor ? '#' + anchor : '' })
+    if (!anchor) window.scrollTo(0, 0)
+  }
+  const inquire = (service: string) => routerNavigate('/contact', { state: { preselected: [service] } })
+  const openProject = (nextProject: Project) => routerNavigate(
+    { pathname: location.pathname, hash: '#project' },
+    { state: { project: nextProject.name } },
+  )
+  const closeProject = () => routerNavigate(-1)
+  useEffect(() => {
+    if (location.hash && location.hash !== '#project') {
+      document.getElementById(location.hash.slice(1))?.scrollIntoView()
+    }
+  }, [location.pathname, location.hash])
+
+  useEffect(() => {
+    document.body.style.overflow = project ? 'hidden' : ''
+    return () => { document.body.style.overflow = '' }
+  }, [project])
+
+  return (
+    <div className="fenix-public">
+      <Header current={view} navigate={navigate} />
+      {view === 'home' && <Home navigate={navigate} openProject={openProject} />}
+      {view === 'work' && <WorkPage openProject={openProject} />}
+      {view === 'services' && <ServicesPage navigate={navigate} inquire={inquire} />}
+      {view === 'about' && <AboutPage navigate={navigate} />}
+      {view === 'contact' && <ContactPage key={location.key} preselected={preselected} />}
+      <Footer navigate={navigate} />
+      {project && <ProjectModal project={project} close={closeProject} />}
+    </div>
+  )
+}
+
