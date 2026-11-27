@@ -27,16 +27,25 @@ export function PhoenixCompanion({ home, route, hidden }: { home: boolean; route
     return () => media.removeEventListener('change', sync)
   }, [])
 
+  let url: URL | undefined
+  try {
+    const candidate = rawUrl ? new URL(rawUrl) : undefined
+    if (candidate?.protocol === 'https:' && /(^|\.)spline\.design$/.test(candidate.hostname)) url = candidate
+  } catch { /* Invalid export URL: keep the static artwork. */ }
+  const sceneUrl = url?.href
+  const origin = url?.origin
+
   useEffect(() => {
-    if (!enabled) return
+    if (!enabled || !sceneUrl) return
     let cancelled = false
     let timer: number | undefined
     const check = async () => {
       try {
-        const response = await fetch('/api/phoenix-status', { cache: 'no-cache' })
-        const result = await response.json()
+        const response = await fetch(sceneUrl, { signal: AbortSignal.timeout(8000) })
+        const html = await response.text()
+        const publishing = /publishing your file|your spline file is almost ready|http-equiv=["']refresh/i.test(html)
         if (cancelled) return
-        if (response.ok && result.ready === true) {
+        if (response.ok && !publishing && /<script\b/i.test(html)) {
           setPublished(true)
           return
         }
@@ -45,15 +54,7 @@ export function PhoenixCompanion({ home, route, hidden }: { home: boolean; route
     }
     void check()
     return () => { cancelled = true; window.clearTimeout(timer) }
-  }, [enabled])
-
-  let url: URL | undefined
-  try {
-    const candidate = rawUrl ? new URL(rawUrl) : undefined
-    if (candidate?.protocol === 'https:' && /(^|\.)spline\.design$/.test(candidate.hostname)) url = candidate
-  } catch { /* Invalid export URL: keep the static artwork. */ }
-  const sceneUrl = url?.href
-  const origin = url?.origin
+  }, [enabled, sceneUrl])
 
   useEffect(() => {
     setReady(false)
