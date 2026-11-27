@@ -38,14 +38,14 @@ export function PhoenixCompanion({ home, route, hidden }: { home: boolean; route
       try {
         const { Application } = await import('@splinetool/runtime')
         if (disposed) return
-        app = new Application(element, { renderOnDemand: false })
+        app = new Application(element, { renderOnDemand: false, htmlContentMode: 'sandbox' })
 
         await app.load(sceneUrl)
         if (disposed) return
         app.setSize(640, 640)
         app.setBackgroundColor('rgba(0,0,0,0)')
         variables.current = app.getVariables()
-        root.current = app.findObjectByName('PhoenixRoot') ??
+        root.current = app.findObjectByName('Phoenix') ??
           app.findObjectById('914d2809-d2ad-46bd-9080-3abc2f95cc99')
         runtime.current = app
         setReady(true)
@@ -154,3 +154,5 @@ export function PhoenixCompanion({ home, route, hidden }: { home: boolean; route
     </div>
   )
 }
+
+

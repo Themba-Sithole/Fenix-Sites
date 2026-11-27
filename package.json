@@ -30,6 +30,7 @@
             "@radix-ui/react-toggle-group": "^1.1.2",
             "@radix-ui/react-tooltip": "^1.1.8",
             "@splinetool/react-spline": "*",
+            "@splinetool/runtime": "2.0.225",
             "@supabase/supabase-js": "^2.108.1",
             "class-variance-authority": "^0.7.1",
             "clsx": "*",
@@ -64,11 +65,11 @@
             "dev": "vite",
             "build": "node node_modules/vite/bin/vite.js build",
             "preview": "vite preview",
-          "setup:admin": "node scripts/setup-admin.mjs",
-          "setup:db": "node scripts/setup-database.mjs",
-          "confirm:admin": "node scripts/confirm-admin-email.mjs",
-          "migrate:002": "node scripts/apply-002.mjs",
-          "migrate:003": "node scripts/apply-003.mjs",
-          "migrate:004": "node scripts/apply-004.mjs"
+            "setup:admin": "node scripts/setup-admin.mjs",
+            "setup:db": "node scripts/setup-database.mjs",
+            "confirm:admin": "node scripts/confirm-admin-email.mjs",
+            "migrate:002": "node scripts/apply-002.mjs",
+            "migrate:003": "node scripts/apply-003.mjs",
+            "migrate:004": "node scripts/apply-004.mjs"
       }
 }
