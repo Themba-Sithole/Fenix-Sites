@@ -2,6 +2,7 @@ import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { submitInquiry } from '../hooks/useInquiries'
 import { deliverContact } from '../lib/deliverContact'
+import { PhoenixCompanion } from './PhoenixCompanion'
 import './FenixPublicSite.css'
 
 type View = 'home' | 'work' | 'services' | 'about' | 'contact'
@@ -707,6 +708,7 @@ export default function FenixPublicSite() {
       {view === 'about' && <AboutPage navigate={navigate} />}
       {view === 'contact' && <ContactPage key={location.key} preselected={preselected} />}
       <Footer navigate={navigate} />
+      <PhoenixCompanion home={view === 'home'} route={location.pathname} hidden={Boolean(project)} />
       {project && <ProjectModal project={project} close={closeProject} />}
     </div>
   )
