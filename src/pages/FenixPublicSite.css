@@ -748,3 +748,5 @@ fieldset legend span { float: right; margin-left: 25px; color: #66645f; text-tra
 /* Preserve the gold mark while blending its black backing into the dark header and footer. */
 .fenix-public .brand { align-items: center; }
 .fenix-public .brand img { display: block; mix-blend-mode: screen; background: transparent; }
+
+.fenix-public .hero-sculpture img.phoenix-fallback { mask-image: radial-gradient(ellipse 74% 72% at center, black 55%, transparent 99%); }
