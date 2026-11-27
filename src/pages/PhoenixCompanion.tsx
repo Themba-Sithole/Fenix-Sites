@@ -63,7 +63,7 @@ export function PhoenixCompanion({ home, route, hidden }: { home: boolean; route
   }, [enabled, origin, sceneUrl])
 
   useEffect(() => {
-    if (!loaded || !enabled || !origin) return
+    if (!enabled || !origin) return
     let raf = 0
     let lastSentIntensity = controls.current.intensity
     let lastY = window.scrollY
@@ -81,17 +81,19 @@ export function PhoenixCompanion({ home, route, hidden }: { home: boolean; route
       const hero = homeRef.current ? document.querySelector('.hero-sculpture')?.getBoundingClientRect() : undefined
       const progress = hero ? Math.min(1, Math.max(0, y / Math.max(1, hero.height * 0.8))) : 1
       const moving = transitioning || now - lastMotion < 180
-      const size = Math.min(220, Math.max(100, window.innerWidth * 0.15))
+      const size = Math.min(240, Math.max(120, window.innerWidth * 0.15))
       if (el) {
-        const w = hero ? hero.width * (1 - progress) + size * progress : size
-        const h = hero ? hero.height * (1 - progress) + size * progress : size
+        const heroSize = hero ? Math.min(hero.width, hero.height) : size
+        const displaySize = heroSize * (1 - progress) + size * progress
         const tx = window.innerWidth - size - 20
         const ty = Math.max(90, window.innerHeight * 0.57)
-        const x = hero ? hero.left * (1 - progress) + tx * progress : tx
-        const top = hero ? Math.max(0, hero.top) * (1 - progress) + ty * progress : ty
-        el.style.width = w + 'px'
-        el.style.height = h + 'px'
-        el.style.transform = 'translate3d(' + (x - (transitioning ? 50 * Math.sin((transitionUntil.current - now) / 700 * Math.PI) : 0)) + 'px,' + top + 'px,0)'
+        const x = hero ? (hero.left + (hero.width - heroSize) / 2) * (1 - progress) + tx * progress : tx
+        const top = hero ? (Math.max(0, hero.top) + (hero.height - heroSize) / 2) * (1 - progress) + ty * progress : ty
+        el.style.width = '640px'
+        el.style.height = '640px'
+        el.style.transformOrigin = 'top left'
+        el.style.transform = 'translate3d(' + (x - (transitioning ? 50 * Math.sin((transitionUntil.current - now) / 700 * Math.PI) : 0)) + 'px,' + top + 'px,0) scale(' + displaySize / 640 + ')'
+        el.style.mixBlendMode = progress < 0.1 ? 'screen' : 'normal'
       }
       const nextMode: FlightMode = moving && (progress > 0.08 || transitioning) ? 'TravelFlight' : 'HeroHover'
       const direction: FlightDirection = dy < -0.5 ? 'up' : dy > 0.5 ? 'down' : controls.current.direction
@@ -109,7 +111,7 @@ export function PhoenixCompanion({ home, route, hidden }: { home: boolean; route
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-  }, [loaded, enabled, origin])
+  }, [enabled, origin])
 
   useEffect(() => {
     if (previousRoute.current !== route) {
@@ -119,16 +121,16 @@ export function PhoenixCompanion({ home, route, hidden }: { home: boolean; route
   }, [route])
 
   useEffect(() => {
-    if (!loaded || !enabled || !home) return
+    if (!ready || !enabled || !home) return
     const hero = document.querySelector('.hero-sculpture')
     hero?.classList.add('phoenix-active')
     return () => hero?.classList.remove('phoenix-active')
-  }, [loaded, enabled, home])
+  }, [ready, enabled, home])
 
   if (!enabled || !sceneUrl) return null
   return (
     <div ref={container} className="phoenix-companion" aria-hidden={!loaded || hidden}
-      style={{ visibility: loaded && !hidden ? 'visible' : 'hidden', mixBlendMode: 'screen' }}>
+      style={{ width: 640, height: 640, visibility: loaded && !hidden ? 'visible' : 'hidden', mixBlendMode: 'screen' }}>
       <iframe ref={frame} src={sceneUrl} title="Animated golden phoenix"
         onLoad={() => setLoaded(true)} onError={() => setLoaded(false)}
         style={{ pointerEvents: loaded && !ready && !hidden ? 'auto' : 'none' }}
