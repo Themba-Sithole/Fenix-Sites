@@ -276,7 +276,7 @@ function Hero({ navigate }: { navigate: (view: View) => void }) {
           </div>
         </div>
         <div className="hero-sculpture">
-          <img src="/images/fenix-sculpture.webp" alt="The Fenix flame mark reimagined as a dark brushed-metal sculpture with an ember-lit core" />
+          <img src="/images/phoenix-fallback.jpg" className="phoenix-fallback" alt="Golden phoenix with outstretched flaming wings" />
           <span className="sculpture-label">The Fenix mark / forged for impact</span>
         </div>
       </div>

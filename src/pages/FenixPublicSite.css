@@ -743,3 +743,5 @@ fieldset legend span { float: right; margin-left: 25px; color: #66645f; text-tra
 }
 .fenix-public .phoenix-interact:disabled { pointer-events: none; }
 .fenix-public .phoenix-interact:focus-visible { outline: 2px solid #ffad60; border-radius: 50%; }
+
+.fenix-public .hero-sculpture img.phoenix-fallback { object-fit: contain; mix-blend-mode: screen; }

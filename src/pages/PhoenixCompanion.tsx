@@ -10,6 +10,7 @@ export function PhoenixCompanion({ home, route, hidden }: { home: boolean; route
   const [enabled, setEnabled] = useState(false)
   const [ready, setReady] = useState(false)
   const [loaded, setLoaded] = useState(false)
+  const [published, setPublished] = useState(false)
   const frame = useRef<HTMLIFrameElement>(null)
   const container = useRef<HTMLDivElement>(null)
   const controls = useRef({ mode: 'HeroHover' as FlightMode, direction: 'down' as FlightDirection, intensity: 0 })
@@ -26,6 +27,26 @@ export function PhoenixCompanion({ home, route, hidden }: { home: boolean; route
     return () => media.removeEventListener('change', sync)
   }, [])
 
+  useEffect(() => {
+    if (!enabled) return
+    let cancelled = false
+    let timer: number | undefined
+    const check = async () => {
+      try {
+        const response = await fetch('/api/phoenix-status', { cache: 'no-cache' })
+        const result = await response.json()
+        if (cancelled) return
+        if (response.ok && result.ready === true) {
+          setPublished(true)
+          return
+        }
+      } catch { /* The fallback remains available. */ }
+      if (!cancelled) timer = window.setTimeout(check, 30000)
+    }
+    void check()
+    return () => { cancelled = true; window.clearTimeout(timer) }
+  }, [enabled])
+
   let url: URL | undefined
   try {
     const candidate = rawUrl ? new URL(rawUrl) : undefined
@@ -37,7 +58,7 @@ export function PhoenixCompanion({ home, route, hidden }: { home: boolean; route
   useEffect(() => {
     setReady(false)
     setLoaded(false)
-    if (!enabled || !origin) return
+    if (!enabled || !published || !origin) return
     const send = (action: string, value?: string | number) => {
       frame.current?.contentWindow?.postMessage({ type: 'phoenix', action, value }, origin)
     }
@@ -60,10 +81,10 @@ export function PhoenixCompanion({ home, route, hidden }: { home: boolean; route
       window.removeEventListener('message', onMessage)
       window.clearInterval(timer)
     }
-  }, [enabled, origin, sceneUrl])
+  }, [enabled, published, origin, sceneUrl])
 
   useEffect(() => {
-    if (!enabled || !origin) return
+    if (!enabled || !published || !origin) return
     let raf = 0
     let lastSentIntensity = controls.current.intensity
     let lastY = window.scrollY
@@ -111,7 +132,7 @@ export function PhoenixCompanion({ home, route, hidden }: { home: boolean; route
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-  }, [enabled, origin])
+  }, [enabled, published, origin])
 
   useEffect(() => {
     if (previousRoute.current !== route) {
@@ -127,7 +148,7 @@ export function PhoenixCompanion({ home, route, hidden }: { home: boolean; route
     return () => hero?.classList.remove('phoenix-active')
   }, [ready, enabled, home])
 
-  if (!enabled || !sceneUrl) return null
+  if (!enabled || !published || !sceneUrl) return null
   return (
     <div ref={container} className="phoenix-companion" aria-hidden={!loaded || hidden}
       style={{ width: 640, height: 640, visibility: loaded && !hidden ? 'visible' : 'hidden', mixBlendMode: 'screen' }}>
@@ -144,3 +165,5 @@ export function PhoenixCompanion({ home, route, hidden }: { home: boolean; route
     </div>
   )
 }
+
+
