@@ -3,12 +3,13 @@ import { useEffect, useRef, useState } from 'react'
 type FlightMode = 'HeroHover' | 'TravelFlight'
 type FlightDirection = 'up' | 'down'
 
-// The exported scene must acknowledge the control protocol before replacing
-// the fallback artwork. One iframe stays mounted across public route changes.
+// One iframe stays mounted across public route changes. Scene rendering is
+// independent of the optional parent control bridge.
 export function PhoenixCompanion({ home, route, hidden }: { home: boolean; route: string; hidden: boolean }) {
-  const rawUrl = import.meta.env.VITE_PHOENIX_SCENE_URL ?? 'https://my.spline.design/fenixsitesgoldenphoenix-QdgznZcUGwaDe2IaI0eusri3/'
+  const rawUrl = import.meta.env.VITE_PHOENIX_SCENE_URL || 'https://my.spline.design/fenixsitesgoldenphoenix-QdgznZcUGwaDe2IaI0eusri3/'
   const [enabled, setEnabled] = useState(false)
   const [ready, setReady] = useState(false)
+  const [loaded, setLoaded] = useState(false)
   const frame = useRef<HTMLIFrameElement>(null)
   const container = useRef<HTMLDivElement>(null)
   const controls = useRef({ mode: 'HeroHover' as FlightMode, direction: 'down' as FlightDirection, intensity: 0 })
@@ -18,7 +19,7 @@ export function PhoenixCompanion({ home, route, hidden }: { home: boolean; route
   homeRef.current = home
 
   useEffect(() => {
-    const media = window.matchMedia('(min-width: 769px) and (prefers-reduced-motion: no-preference)')
+    const media = window.matchMedia('(prefers-reduced-motion: no-preference)')
     const sync = () => setEnabled(media.matches)
     sync()
     media.addEventListener('change', sync)
@@ -35,6 +36,7 @@ export function PhoenixCompanion({ home, route, hidden }: { home: boolean; route
 
   useEffect(() => {
     setReady(false)
+    setLoaded(false)
     if (!enabled || !origin) return
     const send = (action: string, value?: string | number) => {
       frame.current?.contentWindow?.postMessage({ type: 'phoenix', action, value }, origin)
@@ -61,7 +63,7 @@ export function PhoenixCompanion({ home, route, hidden }: { home: boolean; route
   }, [enabled, origin, sceneUrl])
 
   useEffect(() => {
-    if (!ready || !enabled || !origin) return
+    if (!loaded || !enabled || !origin) return
     let raf = 0
     let lastSentIntensity = controls.current.intensity
     let lastY = window.scrollY
@@ -79,7 +81,7 @@ export function PhoenixCompanion({ home, route, hidden }: { home: boolean; route
       const hero = homeRef.current ? document.querySelector('.hero-sculpture')?.getBoundingClientRect() : undefined
       const progress = hero ? Math.min(1, Math.max(0, y / Math.max(1, hero.height * 0.8))) : 1
       const moving = transitioning || now - lastMotion < 180
-      const size = Math.min(220, window.innerWidth * 0.15)
+      const size = Math.min(220, Math.max(100, window.innerWidth * 0.15))
       if (el) {
         const w = hero ? hero.width * (1 - progress) + size * progress : size
         const h = hero ? hero.height * (1 - progress) + size * progress : size
@@ -107,7 +109,7 @@ export function PhoenixCompanion({ home, route, hidden }: { home: boolean; route
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-  }, [ready, enabled, origin])
+  }, [loaded, enabled, origin])
 
   useEffect(() => {
     if (previousRoute.current !== route) {
@@ -117,18 +119,20 @@ export function PhoenixCompanion({ home, route, hidden }: { home: boolean; route
   }, [route])
 
   useEffect(() => {
-    if (!ready || !enabled || !home) return
+    if (!loaded || !enabled || !home) return
     const hero = document.querySelector('.hero-sculpture')
     hero?.classList.add('phoenix-active')
     return () => hero?.classList.remove('phoenix-active')
-  }, [ready, enabled, home])
+  }, [loaded, enabled, home])
 
   if (!enabled || !sceneUrl) return null
   return (
-    <div ref={container} className="phoenix-companion" aria-hidden={!ready || hidden}
-      style={{ visibility: ready && !hidden ? 'visible' : 'hidden' }}>
+    <div ref={container} className="phoenix-companion" aria-hidden={!loaded || hidden}
+      style={{ visibility: loaded && !hidden ? 'visible' : 'hidden', mixBlendMode: 'screen' }}>
       <iframe ref={frame} src={sceneUrl} title="Animated golden phoenix"
-        tabIndex={-1} allow="fullscreen" />
+        onLoad={() => setLoaded(true)} onError={() => setLoaded(false)}
+        style={{ pointerEvents: loaded && !ready && !hidden ? 'auto' : 'none' }}
+        tabIndex={loaded && !ready ? 0 : -1} allow="fullscreen" />
       <button type="button" className="phoenix-interact" aria-label="Interact with the golden phoenix"
         disabled={!ready || hidden}
         onClick={() => frame.current?.contentWindow?.postMessage({
