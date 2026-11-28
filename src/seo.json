@@ -1,10 +1,236 @@
 {
   "origin": "https://www.fenixsites.co.za",
   "pages": {
-    "/": {"title":"Fenix Sites | Website Design & Digital Agency Cape Town","description":"Fenix Sites is a Cape Town digital agency offering professional website design, e-commerce, custom software, graphic design, printing and digital marketing."},
-    "/services": {"title":"Web Design, Software & Digital Marketing Cape Town | Fenix Sites","description":"Explore Fenix Sites services: website development, online stores, custom software, logo design, poster printing, social media management and business advertising."},
-    "/portfolio": {"title":"Website Design & Software Portfolio | Fenix Sites Cape Town","description":"Explore Fenix Sites' website, e-commerce and software projects across finance, technology, construction, professional services and communities."},
-    "/about": {"title":"About Fenix Sites | Independent Cape Town Digital Agency","description":"Meet Fenix Sites, an independent Cape Town agency bringing website development, software, brand design, printing and digital marketing together."},
-    "/contact": {"title":"Contact Fenix Sites | Request a Website or Marketing Quote","description":"Contact Fenix Sites in Cape Town for website design, software development, graphic design, print or digital marketing enquiries. Tell us about your project."}
-  }
+    "/": {
+      "title": "Fenix Sites | Web Design & Digital Agency, Cape Town",
+      "description": "Fenix Sites is a Cape Town digital agency offering professional website design, e-commerce, custom software, graphic design, printing and digital marketing."
+    },
+    "/services": {
+      "title": "Web Design, Software & Digital Marketing Cape Town | Fenix Sites",
+      "description": "Explore Fenix Sites services: website development, online stores, custom software, logo design, poster printing, social media management and business advertising."
+    },
+    "/portfolio": {
+      "title": "Website Design & Software Portfolio | Fenix Sites Cape Town",
+      "description": "Explore Fenix Sites' website, e-commerce and software projects across finance, technology, construction, professional services and communities."
+    },
+    "/about": {
+      "title": "About Fenix Sites | Independent Cape Town Digital Agency",
+      "description": "Meet Fenix Sites, an independent Cape Town agency bringing website development, software, brand design, printing and digital marketing together."
+    },
+    "/contact": {
+      "title": "Contact Fenix Sites | Request a Website or Marketing Quote",
+      "description": "Contact Fenix Sites in Cape Town for website design, software development, graphic design, print or digital marketing enquiries. Tell us about your project."
+    },
+    "/website-design-cape-town": {
+      "title": "Website Design Cape Town | Fenix Sites",
+      "description": "Professional website design and development in Cape Town for businesses, startups and organisations. Explore responsive websites, landing pages and redesigns.",
+      "service": {
+        "name": "Website design",
+        "heading": "Website design in Cape Town",
+        "intro": "Give customers a clear, professional place to discover your business, understand your services and get in touch. Fenix Sites designs and develops responsive websites shaped around your goals, brand and audience.",
+        "inquiry": "Website design & development",
+        "sections": [
+          {
+            "heading": "What we can build",
+            "items": [
+              "Business websites that introduce your company and services",
+              "Landing pages for a specific product, campaign or enquiry",
+              "Website redesigns that improve structure, usability and mobile layouts",
+              "Search-friendly foundations, hosting and domain setup"
+            ]
+          },
+          {
+            "heading": "From idea to launch",
+            "text": "We start by understanding your business, your customers and the actions you want visitors to take. Then we agree on the pages, design direction and features before development, testing and launch. Explore our portfolio to see the range of websites we have built."
+          }
+        ],
+        "faq": [
+          {
+            "q": "Can you redesign an existing website?",
+            "a": "Yes. Share your current website and describe what is not working. We can review its layout, content and technical requirements before recommending a redesign."
+          },
+          {
+            "q": "Will the website work on mobile devices?",
+            "a": "Responsive design is part of our approach, so layouts and navigation adapt to phones, tablets and desktop screens."
+          }
+        ]
+      }
+    },
+    "/ecommerce-development-cape-town": {
+      "title": "E-commerce Website Development Cape Town | Fenix Sites",
+      "description": "Build an online store with Fenix Sites. E-commerce website design, product catalogues, shopping carts and payment integration for Cape Town businesses.",
+      "service": {
+        "name": "E-commerce development",
+        "heading": "E-commerce website development in Cape Town",
+        "intro": "Turn your product range into a shopping experience customers can navigate with confidence. We develop online stores that organise products, present your brand and make the journey from discovery to checkout straightforward.",
+        "inquiry": "Website design & development",
+        "sections": [
+          {
+            "heading": "Online store capabilities",
+            "items": [
+              "Product catalogues and category navigation",
+              "Responsive product pages and shopping carts",
+              "Checkout and payment integrations suited to your project",
+              "Store management and practical launch support"
+            ]
+          },
+          {
+            "heading": "Plan your store around the customer",
+            "text": "Before development, we discuss your catalogue size, inventory workflow, delivery or collection options and preferred payments. That helps determine what the store needs instead of building features that do not fit your operations."
+          }
+        ],
+        "faq": [
+          {
+            "q": "Can I manage products after launch?",
+            "a": "We can scope administration features for adding, editing or removing products. Let us know who will manage your catalogue."
+          },
+          {
+            "q": "Can you integrate online payments?",
+            "a": "Payment integrations can be included depending on your chosen provider, business requirements and account eligibility."
+          }
+        ]
+      }
+    },
+    "/software-development-cape-town": {
+      "title": "Custom Software Development Cape Town | Fenix Sites",
+      "description": "Fenix Sites develops custom software, web applications, business tools, booking systems and API integrations for Cape Town businesses.",
+      "service": {
+        "name": "Software development",
+        "heading": "Custom software development in Cape Town",
+        "intro": "When a standard website or off-the-shelf tool is not enough, we can help you build a focused application around a real business workflow. Our approach combines practical software development with clear, usable interfaces.",
+        "inquiry": "Software development",
+        "sections": [
+          {
+            "heading": "Software solutions",
+            "items": [
+              "Custom web applications and business dashboards",
+              "Mobile app development and product interfaces",
+              "Booking and enquiry systems",
+              "API integrations and workflow automation"
+            ]
+          },
+          {
+            "heading": "A practical development process",
+            "text": "We clarify the problem, users, required features and data flows first. We can agree on a focused initial version, test how it behaves and plan improvements as your needs evolve."
+          }
+        ],
+        "faq": [
+          {
+            "q": "Can you start with a minimum viable product?",
+            "a": "Yes. We can discuss a smaller first version that tests the most important workflow before expanding the product."
+          },
+          {
+            "q": "Can you connect software to an existing system?",
+            "a": "We can assess integrations where the existing system provides a suitable API or data interface."
+          }
+        ]
+      }
+    },
+    "/graphic-design-cape-town": {
+      "title": "Graphic Design & Logo Design Cape Town | Fenix Sites",
+      "description": "Custom logo design, branding, posters, flyers, pamphlets and birthday card designs by Fenix Sites Marketing in Cape Town.",
+      "service": {
+        "name": "Graphic design",
+        "heading": "Graphic design in Cape Town",
+        "intro": "Make your business, campaign or occasion recognisable with design that communicates clearly. Fenix Sites Marketing creates visual material across digital and physical formats, from an identity to a single event poster.",
+        "inquiry": "Graphic Design",
+        "sections": [
+          {
+            "heading": "Design services",
+            "items": [
+              "Logo design and visual brand identity",
+              "Poster and flyer design for promotions or events",
+              "Pamphlets and brochures",
+              "Birthday cards and invitations"
+            ]
+          },
+          {
+            "heading": "Design files that fit their purpose",
+            "text": "We discuss your audience, message, visual references and intended format. A social media graphic has different requirements from a printed A2 poster, so we plan the layout and output around where it will be used."
+          }
+        ],
+        "faq": [
+          {
+            "q": "Can you design a poster and prepare it for print?",
+            "a": "Yes. Tell us the required size and print specifications, and we can plan suitable artwork for the printed format."
+          },
+          {
+            "q": "Can you create a new business logo?",
+            "a": "Yes. We can discuss your business, audience and preferred visual direction before developing an identity."
+          }
+        ]
+      }
+    },
+    "/printing-services-cape-town": {
+      "title": "Printing Services, Posters & Banners Cape Town | Fenix Sites",
+      "description": "Fenix Sites Marketing offers glossy paper printing, A4, A3 and A2 posters, banners and custom design printing in Cape Town.",
+      "service": {
+        "name": "Printing services",
+        "heading": "Poster, flyer and banner printing in Cape Town",
+        "intro": "Bring a design off the screen and into the real world. Our printing services cover promotional materials, posters and banners, with design support available when you need artwork prepared.",
+        "inquiry": "Printing Services",
+        "sections": [
+          {
+            "heading": "Print formats",
+            "items": [
+              "Glossy paper printing",
+              "A4, A3 and A2 posters",
+              "Banner printing",
+              "Printing of customer-supplied artwork and custom designs"
+            ]
+          },
+          {
+            "heading": "Preparing your print order",
+            "text": "For a useful quote, tell us the size, quantity, desired finish and whether you already have print-ready artwork. We can discuss the available format and requirements before production."
+          }
+        ],
+        "faq": [
+          {
+            "q": "Can I supply my own artwork?",
+            "a": "Yes. Share the design file and requested size so we can check the artwork requirements."
+          },
+          {
+            "q": "Can you design and print a poster for me?",
+            "a": "Yes. We can discuss a combined graphic design and printing project."
+          }
+        ]
+      }
+    },
+    "/digital-marketing-cape-town": {
+      "title": "Digital Marketing & Social Media Cape Town | Fenix Sites",
+      "description": "Fenix Sites Marketing helps Cape Town businesses with social media management, brand awareness, campaign creative and online advertising.",
+      "service": {
+        "name": "Digital marketing",
+        "heading": "Digital marketing and social media management in Cape Town",
+        "intro": "Reach the right audience with a consistent message across the places customers discover your business. Fenix Sites Marketing combines creative design and digital campaign support to help businesses present their services clearly.",
+        "inquiry": "Digital Marketing",
+        "sections": [
+          {
+            "heading": "Marketing services",
+            "items": [
+              "Social media management and content planning",
+              "Campaign graphics and brand-consistent creative",
+              "Business advertising and brand awareness campaigns",
+              "Website and campaign landing page coordination"
+            ]
+          },
+          {
+            "heading": "Start with a clear objective",
+            "text": "We discuss your audience, channels, goals and available budget before planning a campaign. If paid advertising is involved, advertising spend is a separate decision from the creative and management work."
+          }
+        ],
+        "faq": [
+          {
+            "q": "Can you manage my business social media?",
+            "a": "Yes. We can discuss your preferred platforms, content needs and posting schedule."
+          },
+          {
+            "q": "Do I need a separate advertising budget?",
+            "a": "Paid advertising normally requires a platform budget in addition to any management or creative services. We discuss the scope and budget before a campaign starts."
+          }
+        ]
+      }
+    }
+  },
+  "name": "Fenix Sites"
 }

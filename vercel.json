@@ -1,16 +1,77 @@
 {
   "outputDirectory": "build",
   "framework": "vite",
-  "redirects": [{"source":"/work","destination":"/portfolio","permanent":true}],
+  "redirects": [
+    {
+      "source": "/work",
+      "destination": "/portfolio",
+      "permanent": true
+    }
+  ],
   "headers": [
-    {"source":"/admin/:path*","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow"}]},
-    {"source":"/api/:path*","headers":[{"key":"X-Robots-Tag","value":"noindex"}]}
+    {
+      "source": "/admin/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/api/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    }
   ],
   "rewrites": [
-    {"source":"/services","destination":"/services.html"},
-    {"source":"/portfolio","destination":"/portfolio.html"},
-    {"source":"/about","destination":"/about.html"},
-    {"source":"/contact","destination":"/contact.html"},
-    {"source":"/((?!api/).*)","destination":"/index.html"}
+    {
+      "source": "/services",
+      "destination": "/services.html"
+    },
+    {
+      "source": "/portfolio",
+      "destination": "/portfolio.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/about.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/contact.html"
+    },
+    {
+      "source": "/website-design-cape-town",
+      "destination": "/website-design-cape-town.html"
+    },
+    {
+      "source": "/ecommerce-development-cape-town",
+      "destination": "/ecommerce-development-cape-town.html"
+    },
+    {
+      "source": "/software-development-cape-town",
+      "destination": "/software-development-cape-town.html"
+    },
+    {
+      "source": "/graphic-design-cape-town",
+      "destination": "/graphic-design-cape-town.html"
+    },
+    {
+      "source": "/printing-services-cape-town",
+      "destination": "/printing-services-cape-town.html"
+    },
+    {
+      "source": "/digital-marketing-cape-town",
+      "destination": "/digital-marketing-cape-town.html"
+    },
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
+    }
   ]
 }

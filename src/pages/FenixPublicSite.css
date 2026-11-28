@@ -758,3 +758,21 @@ fieldset legend span { float: right; margin-left: 25px; color: #66645f; text-tra
 .seo-faq summary { cursor: pointer; font-size: clamp(14px, 2vw, 17px); color: var(--warm); }
 .seo-faq details p { max-width: 780px; color: var(--muted); line-height: 1.7; padding: 14px 0 0; }
 .seo-faq a { color: var(--orange-soft); text-decoration: underline; }
+
+/* Dedicated service pages use the same dark palette and type system. */
+.seo-service-intro { padding-block: 90px 72px; }
+.seo-crumbs { display:flex; flex-wrap:wrap; gap:10px; align-items:center; color:var(--muted); font-size:12px; margin-bottom:46px; }
+.seo-crumbs a { color:var(--warm); }
+.seo-service-intro h1 { max-width:1000px; font:500 clamp(44px,7vw,100px)/.98 'Space Grotesk',sans-serif; letter-spacing:-.06em; margin:22px 0; }
+.seo-service-lead { max-width:720px; color:var(--muted); font-size:clamp(16px,1.8vw,20px); line-height:1.7; }
+.seo-service-actions { display:flex; flex-wrap:wrap; gap:14px; margin-top:32px; }
+.seo-service-details { display:grid; grid-template-columns:1fr 1fr; gap:36px; padding-block:48px 80px; border-top:1px solid var(--line); }
+.seo-service-details h2,.seo-service-directory h2 { font:500 clamp(25px,3.5vw,44px)/1.1 'Space Grotesk',sans-serif; letter-spacing:-.04em; margin:12px 0 25px; }
+.seo-service-details p,.seo-service-details li { color:var(--muted); line-height:1.75; font-size:15px; }
+.seo-service-details li { border-top:1px solid var(--line); padding:14px 0; }
+.seo-service-directory { padding-block:60px; border-top:1px solid var(--line); }
+.seo-service-directory > div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.seo-service-directory > div a { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:19px; border:1px solid var(--line); color:var(--warm); font-size:14px; }
+.seo-service-directory > div a:hover { border-color:var(--ember); }
+.seo-service-directory svg { flex:none; width:18px; fill:none; stroke:var(--ember); stroke-width:1.5; }
+@media(max-width:720px) { .seo-service-intro { padding-block:65px 45px; } .seo-service-details,.seo-service-directory > div { grid-template-columns:1fr; } }

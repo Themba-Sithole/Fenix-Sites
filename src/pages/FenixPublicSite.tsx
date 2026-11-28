@@ -1,6 +1,6 @@
 import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { applySeo, type SeoPath } from '../seo'
+import { applySeo, getServicePage, servicePages, type SeoPath, type ServiceContent } from '../seo'
 import { submitInquiry } from '../hooks/useInquiries'
 import { deliverContact } from '../lib/deliverContact'
 import { PhoenixCompanion } from './PhoenixCompanion'
@@ -384,6 +384,36 @@ const serviceGroups = [
   },
 ]
 
+function ServiceLanding({ service }: { service: ServiceContent & { path: SeoPath } }) {
+  return (
+    <main className="page seo-service-page">
+      <section className="section-shell seo-service-intro">
+        <nav className="seo-crumbs" aria-label="Breadcrumb"><Link to="/">Fenix Sites</Link><span>/</span><Link to="/services">Services</Link><span>/</span><span>{service.name}</span></nav>
+        <p className="eyebrow">Fenix Sites / Cape Town, South Africa</p>
+        <h1>{service.heading}</h1>
+        <p className="seo-service-lead">{service.intro}</p>
+        <div className="seo-service-actions">
+          <Link className="button button--ember" to="/contact" state={{ preselected: [service.inquiry] }}>Request a project quote {icons.arrow}</Link>
+          <Link className="button button--ghost" to="/portfolio">Explore our work</Link>
+        </div>
+      </section>
+      <section className="section-shell seo-service-details">
+        {service.sections.map(section => <article key={section.heading}><h2>{section.heading}</h2>{section.text && <p>{section.text}</p>}{section.items && <ul>{section.items.map(item => <li key={item}>{item}</li>)}</ul>}</article>)}
+      </section>
+      <section className="seo-faq section-shell">
+        <p className="eyebrow">Frequently asked questions</p>
+        <h2>Before we get started</h2>
+        {service.faq.map(item => <details key={item.q}><summary>{item.q}</summary><p>{item.a}</p></details>)}
+      </section>
+      <section className="seo-service-directory section-shell">
+        <p className="eyebrow">Fenix Sites / More capabilities</p>
+        <h2>Explore our other services</h2>
+        <div>{servicePages.filter(item => item.path !== service.path).map(item => <Link to={item.path} key={item.path}>{item.name} {icons.arrow}</Link>)}</div>
+      </section>
+    </main>
+  )
+}
+
 function ServicesPage({ navigate, inquire }: { navigate: (view: View, anchor?: string) => void; inquire: (service: string) => void }) {
   return (
     <main className="page services-page">
@@ -391,6 +421,11 @@ function ServicesPage({ navigate, inquire }: { navigate: (view: View, anchor?: s
         <p className="eyebrow">Capabilities / From build to reach</p>
         <h1>Everything it takes<br />to <em>show up well.</em></h1>
         <p>Fenix Sites combines digital build expertise with a dedicated marketing division for brand, print and campaign execution.</p>
+      </section>
+      <section className="seo-service-directory section-shell">
+        <p className="eyebrow">Explore by service</p>
+        <h2>Find the right service for your business</h2>
+        <div>{servicePages.map(item => <Link to={item.path} key={item.path}>{item.name} {icons.arrow}</Link>)}</div>
       </section>
       <section className="service-rows section-shell" id="web-software">
         {serviceGroups.map((service) => (
@@ -657,7 +692,7 @@ function Footer() {
       </div>
       <div className="footer-grid">
         <div><p className="footer-label">Explore</p><Link to="/portfolio">Work</Link><Link to="/services">Services</Link><Link to="/about">About</Link><Link to="/contact">Contact</Link></div>
-        <div><p className="footer-label">Services</p><Link to="/services#web-software">Web & Software</Link><Link to="/services#graphic-design">Graphic Design</Link><Link to="/services#printing">Printing Services</Link><Link to="/services#digital-marketing">Digital Marketing</Link></div>
+        <div><p className="footer-label">Services</p>{servicePages.map(item => <Link to={item.path} key={item.path}>{item.name}</Link>)}</div>
         <div><p className="footer-label">Contact</p><a href="mailto:tjsgamerspro1@gmail.com">tjsgamerspro1@gmail.com</a><a href="tel:+27623347216">+27 62 334 7216</a><span>Hout Bay, Cape Town</span></div>
         <div><p className="footer-label">Social</p><a href="https://www.instagram.com/fenixsite/" target="_blank" rel="noreferrer">Instagram ↗</a><a href="https://www.facebook.com/profile.php?id=61584104951139" target="_blank" rel="noreferrer">Facebook ↗</a><a href="https://www.linkedin.com/company/fenix-sites/" target="_blank" rel="noreferrer">LinkedIn ↗</a></div>
       </div>
@@ -670,11 +705,12 @@ export default function FenixPublicSite() {
   const location = useLocation()
   const routerNavigate = useNavigate()
   const path = location.pathname.replace(/^\/|\/$/g, '')
-  const view: View = path === 'portfolio' ? 'work' : ['work', 'services', 'about', 'contact'].includes(path) ? path as View : 'home'
+  const service = getServicePage('/' + path)
+  const view: View = service ? 'services' : path === 'portfolio' ? 'work' : ['work', 'services', 'about', 'contact'].includes(path) ? path as View : 'home'
   useEffect(() => {
-    const canonicalPath: SeoPath = view === 'home' ? '/' : view === 'work' ? '/portfolio' : '/' + view as SeoPath
-    applySeo(canonicalPath, path === '' || ['work', 'portfolio', 'services', 'about', 'contact'].includes(path))
-  }, [view, path])
+    const canonicalPath: SeoPath = service ? service.path : view === 'home' ? '/' : view === 'work' ? '/portfolio' : '/' + view as SeoPath
+    applySeo(canonicalPath, Boolean(service) || path === '' || ['work', 'portfolio', 'services', 'about', 'contact'].includes(path))
+  }, [view, path, service])
   const project = location.hash === '#project'
     ? projects.find((item) => item.name === location.state?.project) ?? null
     : null
@@ -706,7 +742,7 @@ export default function FenixPublicSite() {
       <Header current={view} navigate={navigate} />
       {view === 'home' && <Home navigate={navigate} openProject={openProject} />}
       {view === 'work' && <WorkPage openProject={openProject} />}
-      {view === 'services' && <ServicesPage navigate={navigate} inquire={inquire} />}
+      {service ? <ServiceLanding service={service} /> : view === 'services' && <ServicesPage navigate={navigate} inquire={inquire} />}
       {view === 'about' && <AboutPage navigate={navigate} />}
       {view === 'contact' && <ContactPage key={location.key} preselected={preselected} />}
       <Footer />
