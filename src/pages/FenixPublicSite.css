@@ -33,9 +33,9 @@
 .brand-mark::after { inset: 11px 8px 4px; background: #ffd78f; }
 .brand-mark span { width: 8px; height: 14px; top: 1px; right: 2px; border: 1px solid var(--ember); background: transparent; }
 .desktop-nav { display: flex; gap: 38px; }
-.desktop-nav button { position: relative; font-size: 13px; color: #c2c0b9; transition: color .2s; }
-.desktop-nav button:hover, .desktop-nav button.active { color: #fff; }
-.desktop-nav button.active::after { content: ''; position: absolute; left: 50%; bottom: -13px; width: 4px; height: 4px; border-radius: 50%; background: var(--ember); }
+.desktop-nav a { position: relative; font-size: 13px; color: #c2c0b9; transition: color .2s; }
+.desktop-nav a:hover, .desktop-nav a.active { color: #fff; }
+.desktop-nav a.active::after { content: ''; position: absolute; left: 50%; bottom: -13px; width: 4px; height: 4px; border-radius: 50%; background: var(--ember); }
 .header-cta { justify-self: end; display: flex; gap: 14px; align-items: center; padding: 12px 17px; border: 1px solid #77746d; border-radius: 100px; text-transform: uppercase; font-size: 10px; letter-spacing: .13em; transition: .25s; }
 .header-cta svg, .arrow-link svg, .button svg, .project-meta svg, .project-open svg, .submit-button svg, .contact-banner svg { width: 17px; fill: none; stroke: currentColor; stroke-width: 1.5; }
 .header-cta:hover { background: var(--warm); border-color: var(--warm); color: #111; }
@@ -750,3 +750,11 @@ fieldset legend span { float: right; margin-left: 25px; color: #66645f; text-tra
 .fenix-public .brand img { display: block; mix-blend-mode: screen; background: transparent; }
 
 .fenix-public .hero-sculpture img.phoenix-fallback { mask-image: radial-gradient(ellipse 74% 72% at center, black 55%, transparent 99%); }
+
+/* Helpful service content, aligned with the public site's existing design. */
+.seo-faq { padding-block: 75px; border-top: 1px solid var(--line); }
+.seo-faq h2 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(28px, 4vw, 48px); letter-spacing: -.045em; margin: 12px 0 30px; }
+.seo-faq details { border-bottom: 1px solid var(--line); padding: 20px 0; }
+.seo-faq summary { cursor: pointer; font-size: clamp(14px, 2vw, 17px); color: var(--warm); }
+.seo-faq details p { max-width: 780px; color: var(--muted); line-height: 1.7; padding: 14px 0 0; }
+.seo-faq a { color: var(--orange-soft); text-decoration: underline; }

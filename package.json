@@ -63,13 +63,14 @@
       },
       "scripts": {
             "dev": "vite",
-            "build": "node node_modules/vite/bin/vite.js build",
+            "build": "node node_modules/vite/bin/vite.js build && node scripts/generate-seo.mjs",
             "preview": "vite preview",
             "setup:admin": "node scripts/setup-admin.mjs",
             "setup:db": "node scripts/setup-database.mjs",
             "confirm:admin": "node scripts/confirm-admin-email.mjs",
             "migrate:002": "node scripts/apply-002.mjs",
             "migrate:003": "node scripts/apply-003.mjs",
-            "migrate:004": "node scripts/apply-004.mjs"
+            "migrate:004": "node scripts/apply-004.mjs",
+            "test:seo": "node scripts/test-seo.mjs"
       }
 }

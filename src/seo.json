@@ -1,0 +1,10 @@
+{
+  "origin": "https://www.fenixsites.co.za",
+  "pages": {
+    "/": {"title":"Fenix Sites | Website Design & Digital Agency Cape Town","description":"Fenix Sites is a Cape Town digital agency offering professional website design, e-commerce, custom software, graphic design, printing and digital marketing."},
+    "/services": {"title":"Web Design, Software & Digital Marketing Cape Town | Fenix Sites","description":"Explore Fenix Sites services: website development, online stores, custom software, logo design, poster printing, social media management and business advertising."},
+    "/portfolio": {"title":"Website Design & Software Portfolio | Fenix Sites Cape Town","description":"Explore Fenix Sites' website, e-commerce and software projects across finance, technology, construction, professional services and communities."},
+    "/about": {"title":"About Fenix Sites | Independent Cape Town Digital Agency","description":"Meet Fenix Sites, an independent Cape Town agency bringing website development, software, brand design, printing and digital marketing together."},
+    "/contact": {"title":"Contact Fenix Sites | Request a Website or Marketing Quote","description":"Contact Fenix Sites in Cape Town for website design, software development, graphic design, print or digital marketing enquiries. Tell us about your project."}
+  }
+}

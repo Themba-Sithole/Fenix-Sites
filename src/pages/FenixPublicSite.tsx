@@ -1,5 +1,6 @@
 import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { applySeo, type SeoPath } from '../seo'
 import { submitInquiry } from '../hooks/useInquiries'
 import { deliverContact } from '../lib/deliverContact'
 import { PhoenixCompanion } from './PhoenixCompanion'
@@ -120,6 +121,7 @@ const projects: Project[] = [
 
 const featuredNames = ['NewTech Global', 'ChikwamaPay', 'HoopZone']
 const featureProjects = featuredNames.map((name) => projects.find((project) => project.name === name)!)
+const viewPath = (view: View) => view === 'home' ? '/' : view === 'work' ? '/portfolio' : '/' + view
 const filters: Filter[] = ['All Work', 'Websites', 'E-commerce', 'Web Apps']
 const serviceOptions = [
   'Website design & development',
@@ -187,13 +189,13 @@ function Header({ current, navigate }: { current: View; navigate: (view: View, a
   }
   return (
     <header className="site-header">
-      <button className="brand-button" onClick={() => go('home')} aria-label="Fenix Sites home"><Brand /></button>
+      <Link className="brand-button" to="/" onClick={() => setOpen(false)} aria-label="Fenix Sites home"><Brand /></Link>
       <nav className="desktop-nav" aria-label="Main navigation">
         {links.map((link) => (
-          <button className={current === link.view ? 'active' : ''} onClick={() => go(link.view)} key={link.view}>{link.label}</button>
+          <Link className={current === link.view ? 'active' : ''} to={viewPath(link.view)} key={link.view} aria-current={current === link.view ? 'page' : undefined}>{link.label}</Link>
         ))}
       </nav>
-      <button className="header-cta" onClick={() => go('contact')}>Start a project {icons.arrow}</button>
+      <Link className="header-cta" to="/contact">Start a project {icons.arrow}</Link>
       <button className={`menu-button ${open ? 'is-open' : ''}`} onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Toggle menu">
         <span /><span />
       </button>
@@ -269,7 +271,7 @@ function Hero({ navigate }: { navigate: (view: View) => void }) {
       <div className="hero-layout">
         <div className="hero-copy">
           <h1><span>Built to make</span><span>an <em>impact.</em></span></h1>
-          <p>We build websites and software, design brands, and bring campaigns to life through print and digital marketing.</p>
+          <p>Cape Town digital agency for website design, software development, branding, print and digital marketing.</p>
           <div className="hero-actions">
             <button className="button button--ember" onClick={() => navigate('work')}>Explore our work {icons.arrow}</button>
             <button className="button button--ghost" onClick={() => navigate('contact')}>Start a project</button>
@@ -441,6 +443,14 @@ function ServicesPage({ navigate, inquire }: { navigate: (view: View, anchor?: s
           id="digital-marketing"
           onInquire={() => inquire('Digital Marketing')}
         />
+      </section>
+      <section className="seo-faq section-shell" aria-labelledby="service-faq">
+        <p className="eyebrow">Your project / Frequently asked questions</p>
+        <h2 id="service-faq">Questions before we start?</h2>
+        <details><summary>Do you design websites for businesses in Cape Town?</summary><p>Yes. Fenix Sites is based in Cape Town and builds responsive business websites, landing pages and online stores. We also work with clients remotely.</p></details>
+        <details><summary>Can you build custom software or a booking system?</summary><p>We develop web applications, business tools, booking systems and integrations. Tell us about your workflow so we can recommend an appropriate solution.</p></details>
+        <details><summary>Can you help with design, print and digital marketing together?</summary><p>Yes. Our marketing division offers logo and graphic design, posters, flyers, printing, social media management and advertising for a consistent brand across digital and physical formats.</p></details>
+        <details><summary>How do I request a quote?</summary><p>Visit our <Link to="/contact">contact page</Link> and describe your project, goals and required services. We can discuss the scope before preparing a tailored quote.</p></details>
       </section>
       <ContactBanner navigate={navigate} />
     </main>
@@ -638,7 +648,7 @@ function ContactBanner({ navigate, showLabel = true }: { navigate: (view: View) 
   )
 }
 
-function Footer({ navigate }: { navigate: (view: View, anchor?: string) => void }) {
+function Footer() {
   return (
     <footer className="footer section-shell">
       <div className="footer-top">
@@ -646,8 +656,8 @@ function Footer({ navigate }: { navigate: (view: View, anchor?: string) => void 
         <p>Websites, software, brand, print and digital marketing — built in Cape Town.</p>
       </div>
       <div className="footer-grid">
-        <div><p className="footer-label">Explore</p><button onClick={() => navigate('work')}>Work</button><button onClick={() => navigate('services')}>Services</button><button onClick={() => navigate('about')}>About</button><button onClick={() => navigate('contact')}>Contact</button></div>
-        <div><p className="footer-label">Services</p><button onClick={() => navigate('services')}>Web & Software</button><button onClick={() => navigate('services', 'marketing')}>Graphic Design</button><button onClick={() => navigate('services', 'marketing')}>Printing Services</button><button onClick={() => navigate('services', 'marketing')}>Digital Marketing</button></div>
+        <div><p className="footer-label">Explore</p><Link to="/portfolio">Work</Link><Link to="/services">Services</Link><Link to="/about">About</Link><Link to="/contact">Contact</Link></div>
+        <div><p className="footer-label">Services</p><Link to="/services#web-software">Web & Software</Link><Link to="/services#graphic-design">Graphic Design</Link><Link to="/services#printing">Printing Services</Link><Link to="/services#digital-marketing">Digital Marketing</Link></div>
         <div><p className="footer-label">Contact</p><a href="mailto:tjsgamerspro1@gmail.com">tjsgamerspro1@gmail.com</a><a href="tel:+27623347216">+27 62 334 7216</a><span>Hout Bay, Cape Town</span></div>
         <div><p className="footer-label">Social</p><a href="https://www.instagram.com/fenixsite/" target="_blank" rel="noreferrer">Instagram ↗</a><a href="https://www.facebook.com/profile.php?id=61584104951139" target="_blank" rel="noreferrer">Facebook ↗</a><a href="https://www.linkedin.com/company/fenix-sites/" target="_blank" rel="noreferrer">LinkedIn ↗</a></div>
       </div>
@@ -662,16 +672,9 @@ export default function FenixPublicSite() {
   const path = location.pathname.replace(/^\/|\/$/g, '')
   const view: View = path === 'portfolio' ? 'work' : ['work', 'services', 'about', 'contact'].includes(path) ? path as View : 'home'
   useEffect(() => {
-    const path = view === 'home' ? '/' : view === 'work' ? '/portfolio' : '/' + view
-    let link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
-    if (!link) {
-      link = document.createElement('link')
-      link.rel = 'canonical'
-      document.head.appendChild(link)
-    }
-    link.href = 'https://fenixsites.co.za' + path
-    return () => link.remove()
-  }, [view])
+    const canonicalPath: SeoPath = view === 'home' ? '/' : view === 'work' ? '/portfolio' : '/' + view as SeoPath
+    applySeo(canonicalPath, path === '' || ['work', 'portfolio', 'services', 'about', 'contact'].includes(path))
+  }, [view, path])
   const project = location.hash === '#project'
     ? projects.find((item) => item.name === location.state?.project) ?? null
     : null
@@ -706,9 +709,12 @@ export default function FenixPublicSite() {
       {view === 'services' && <ServicesPage navigate={navigate} inquire={inquire} />}
       {view === 'about' && <AboutPage navigate={navigate} />}
       {view === 'contact' && <ContactPage key={location.key} preselected={preselected} />}
-      <Footer navigate={navigate} />
+      <Footer />
       <PhoenixCompanion home={view === 'home'} route={location.pathname} hidden={Boolean(project)} />
       {project && <ProjectModal project={project} close={closeProject} />}
     </div>
   )
 }
+
+
+
