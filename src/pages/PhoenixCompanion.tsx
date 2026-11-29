@@ -34,6 +34,9 @@ export function PhoenixCompanion() {
     let disposed = false
     let app: Application | undefined
     setReady(false)
+    setBurst(false)
+    clickUntil.current = 0
+    pointer.current = { x: 0, y: 0 }
     const element = canvas.current
     const stage = container.current
     const lost = () => { if (!disposed) setReady(false) }
@@ -129,10 +132,15 @@ export function PhoenixCompanion() {
   const interact = () => {
     const app = runtime.current
     if (!app || performance.now() < clickUntil.current) return
-    clickUntil.current = performance.now() + 5600
+    clickUntil.current = performance.now() + 1800
     setBurst(true)
     window.clearTimeout(burstTimeout.current)
-    burstTimeout.current = window.setTimeout(() => setBurst(false), 2600)
+    burstTimeout.current = window.setTimeout(() => {
+      setBurst(false)
+      if (runtime.current === app && 'phoenixMode' in variables.current) {
+        app.setVariable('phoenixMode', 'HeroHover')
+      }
+    }, 1800)
     if ('phoenixClick' in variables.current) app.setVariable('phoenixClick', ++clickCount.current)
     else if ('phoenixMode' in variables.current) app.setVariable('phoenixMode', 'HeroClick')
     else root.current?.emitEvent('mouseDown')
