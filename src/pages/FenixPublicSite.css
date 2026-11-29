@@ -953,6 +953,8 @@ fieldset legend span { float: right; margin-left: 25px; color: #66645f; text-tra
 .fenix-public .phoenix-hero-live[data-ready="true"] {opacity:1;}
 .fenix-public .phoenix-hero-canvas {position:absolute;inset:0;will-change:transform;}
 .fenix-public .phoenix-hero-canvas canvas {display:block;width:100%;height:100%;pointer-events:none;}
+.fenix-public .phoenix-hero-canvas {scale:1.06;transition:scale .8s ease;}
+.fenix-public .phoenix-hero-live[data-burst="true"] .phoenix-hero-canvas {scale:1.09;}
 .fenix-public .phoenix-hero-light {position:absolute;inset:9% 4%;pointer-events:none;background:radial-gradient(ellipse at 50% 54%,#db9a3b17 0,transparent 64%);opacity:.7;transition:opacity .7s,transform .75s;}
 .fenix-public .phoenix-hero-live[data-burst="true"] .phoenix-hero-light {opacity:1;transform:scale(1.12);background:radial-gradient(ellipse at 50% 55%,#fbc87826 0,transparent 64%);}
 .fenix-public .phoenix-hero-trigger {position:absolute;inset:12% 7% 14%;background:none;border:0;cursor:pointer;z-index:2;}
