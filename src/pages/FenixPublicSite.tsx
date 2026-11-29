@@ -220,7 +220,7 @@ function ProjectCard({ project, large = false, onOpen }: { project: Project; lar
   return (
     <article className={`project-card project-card--${project.name.toLowerCase().replaceAll(' ', '-')} ${large ? 'project-card--large' : ''}`} style={{ '--project-tone': project.tone } as React.CSSProperties}>
       <button className="project-image" onClick={onOpen} aria-label={`View ${project.name} project details`}>
-        <img src={screenshot(project.url)} alt={`${project.name} website homepage preview`} loading={large ? 'eager' : 'lazy'} />
+        <img src={screenshot(project.url)} alt={`${project.name} website homepage preview`} loading={large ? 'eager' : 'lazy'} onError={event => { event.currentTarget.hidden = true }} />
         <span className="project-open">View project {icons.arrow}</span>
       </button>
       <div className="project-meta">
@@ -265,22 +265,48 @@ function ProjectModal({ project, close }: { project: Project; close: () => void 
   )
 }
 
-function Hero({ navigate }: { navigate: (view: View) => void }) {
+function Hero() {
+  const [pulse, setPulse] = useState(0)
   return (
     <section className="hero">
+      <div className="hero-coordinate" aria-hidden="true"><span>FS / 01</span><span>33°55′ S · 18°25′ E</span><span>BUILT IN CAPE TOWN</span></div>
       <div className="hero-layout">
         <div className="hero-copy">
-          <h1><span>Built to make</span><span>an <em>impact.</em></span></h1>
+          <div className="hero-eyebrow"><span className="hero-signal" /> INDEPENDENT DIGITAL STUDIO <span>— 01</span></div>
+          <h1><span>Built to</span><span>ignite.</span><span><em>Made to last.</em></span></h1>
           <p>Cape Town web design and development agency for business websites, software, branding, print and digital marketing.</p>
           <div className="hero-actions">
-            <button className="button button--ember" onClick={() => navigate('work')}>Explore our work {icons.arrow}</button>
-            <button className="button button--ghost" onClick={() => navigate('contact')}>Start a project</button>
+            <Link className="button button--ember" to="/contact">Start a project {icons.arrow}</Link>
+            <Link className="button button--ghost" to="/portfolio">Explore our work {icons.arrow}</Link>
           </div>
         </div>
         <div className="hero-sculpture">
-          <span className="sculpture-label">The Fenix mark / forged for impact</span>
+          <div className="phoenix-stage-grid" aria-hidden="true" />
+          <div className="phoenix-orbit phoenix-orbit--outer" aria-hidden="true" />
+          <div className="phoenix-orbit phoenix-orbit--inner" aria-hidden="true" />
+          <button type="button" className="phoenix-sigil" onClick={() => setPulse(n => n + 1)} aria-label="Ignite the phoenix">
+            <svg key={pulse} className={pulse ? 'sigil-burst' : ''} viewBox="0 0 480 480" role="presentation" fill="none">
+              <defs>
+                <linearGradient id="phoenix-gold" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff1b2"/><stop offset=".35" stopColor="#e8b85d"/><stop offset=".7" stopColor="#a96e26"/><stop offset="1" stopColor="#e58b39"/></linearGradient>
+                <radialGradient id="phoenix-core"><stop stopColor="#ffdd8a" stopOpacity=".42"/><stop offset="1" stopColor="#ff7a1f" stopOpacity="0"/></radialGradient>
+                <g id="phoenix-wing">
+                  {Array.from({ length: 10 }, (_, n) => {
+                    const x = 35 + n * 16, y = 110 + n * 9
+                    return <path key={n} d={`M 226 ${202 + n * 5} Q ${x + 48} ${y + 67} ${x} ${y - 28} Q ${x + 17} ${y + 70} 226 ${221 + n * 6} Z`} fill="url(#phoenix-gold)" stroke="#ffe1a4" strokeWidth=".65" opacity={1 - n * .045} />
+                  })}
+                </g>
+              </defs>
+              <circle cx="240" cy="240" r="175" fill="url(#phoenix-core)" />
+              <g className="sigil-wings"><use href="#phoenix-wing"/><use href="#phoenix-wing" transform="translate(480 0) scale(-1 1)"/></g>
+              <path d="M240 108 Q270 132 247 159 L269 151 251 178 Q270 212 249 266 L240 301 231 266 Q210 212 229 178 Q210 150 240 108Z" fill="url(#phoenix-gold)" stroke="#fff2c2" strokeWidth="1.2"/>
+              {[0,1,2,3,4].map(n => <path key={n} d={`M 240 275 Q ${188 + n * 26} 343 ${190 + n * 25} ${405 - Math.abs(2-n)*12} L 240 298 Z`} fill="url(#phoenix-gold)" stroke="#d39547" strokeWidth=".7"/>)}
+              <path d="M240 126 L240 289 M225 223 L240 243 255 223" stroke="#fff4c8" strokeWidth="1" opacity=".75"/>
+            </svg>
+          </button>
+          <div className="phoenix-stage-caption"><span>01 / THE PHOENIX</span><span><i /> TAP TO IGNITE</span></div>
         </div>
       </div>
+      <div className="hero-foot"><a href="#capabilities"><span>↓</span> Scroll to explore</a><div>DESIGN <b>+</b> ENGINEERING <b>+</b> CULTURE</div><span>FENIX / STUDIO</span></div>
     </section>
   )
 }
@@ -288,14 +314,16 @@ function Hero({ navigate }: { navigate: (view: View) => void }) {
 function Home({ navigate, openProject }: { navigate: (view: View, anchor?: string) => void; openProject: (project: Project) => void }) {
   return (
     <>
-      <Hero navigate={navigate} />
-      <section className="home-capabilities">
+      <Hero />
+      <section className="home-capabilities" id="capabilities">
         <article className="home-capability home-capability--digital">
+          <span className="capability-index">01 / DIGITAL DEVELOPMENT</span>
           <h2>Web &<br />Software</h2>
           <p>Websites, e-commerce and custom software designed to make the business easier to understand and use.</p>
           <Link className="arrow-link" to="/website-design-cape-town"><span>Website design in Cape Town</span>{icons.arrow}</Link>
         </article>
         <article className="home-capability home-capability--marketing">
+          <span className="capability-index">02 / CREATIVE &amp; MARKETING</span>
           <h2>Fenix Sites<br /><em>Marketing</em></h2>
           <p>Graphic design, physical print and digital campaigns built as one connected visual system.</p>
           <ArrowLink onClick={() => navigate('services', 'marketing')}>Explore marketing</ArrowLink>
@@ -309,7 +337,7 @@ function Home({ navigate, openProject }: { navigate: (view: View, anchor?: strin
         <div className="featured-grid featured-grid--three">
           {featureProjects.map((project, index) => <ProjectCard project={project} large={index === 0} key={project.name} onOpen={() => openProject(project)} />)}
         </div>
-        <button className="view-all-button" onClick={() => navigate('work')}><span>View all work</span><span>12 projects</span>{icons.arrow}</button>
+        <Link className="view-all-button" to="/portfolio"><span>View all work</span><span>{projects.length} projects</span>{icons.arrow}</Link>
       </section>
       <section className="home-marketing">
         <div className="home-marketing-intro section-shell">
@@ -746,6 +774,9 @@ export default function FenixPublicSite() {
       document.getElementById(location.hash.slice(1))?.scrollIntoView()
     }
   }, [location.pathname, location.hash])
+  useEffect(() => {
+    if (!location.hash) window.scrollTo(0, 0)
+  }, [location.pathname])
 
   useEffect(() => {
     document.body.style.overflow = project ? 'hidden' : ''
