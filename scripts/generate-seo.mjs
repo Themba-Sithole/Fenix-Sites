@@ -1,5 +1,8 @@
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { createServer } from 'vite';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 const {origin,pages,name} = JSON.parse(readFileSync('src/seo.json','utf8'));
 const esc = s => s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const business = {
@@ -14,19 +17,7 @@ const base = readFileSync('build/index.html','utf8');
 const style = readdirSync('build/assets').find(f=>/^FenixPublicSite-.*\.css$/.test(f));
 const labels={'/services':'Services','/portfolio':'Portfolio','/about':'About','/contact':'Contact'};
 const localBusinessName=name;
-const link=(href,text,cls='')=>'<a href="'+esc(href)+'"'+(cls?' class="'+cls+'"':'')+'>'+esc(text)+'</a>';
-function serviceMarkup(path,service){
-  // Content is identical to the interactive ServiceLanding page, including the visible text and links.
-  const details=service.sections.map(section=>'<article><h2>'+esc(section.heading)+'</h2>'+(section.text?'<p>'+esc(section.text)+'</p>':'')+(section.items?'<ul>'+section.items.map(i=>'<li>'+esc(i)+'</li>').join('')+'</ul>':'')+'</article>').join('');
-  const faq=service.faq.map(item=>'<details><summary>'+esc(item.q)+'</summary><p>'+esc(item.a)+'</p></details>').join('');
-  return '<div class="fenix-public"><main class="page seo-service-page">'
-  +'<section class="section-shell seo-service-intro"><nav class="seo-crumbs" aria-label="Breadcrumb">'+link('/',name)+'<span>/</span>'+link('/services','Services')+'<span>/</span><span>'+esc(service.name)+'</span></nav>'
-  +'<p class="eyebrow">'+esc(name)+' / Cape Town, South Africa</p><h1>'+esc(service.heading)+'</h1><p class="seo-service-lead">'+esc(service.intro)+'</p><div class="seo-service-actions">'+link('/contact','Request a project quote','button button--ember')+link('/portfolio','Explore our work','button button--ghost')+'</div></section>'
-  +'<section class="section-shell seo-service-details">'+details+'</section>'
-  +'<section class="seo-faq section-shell"><p class="eyebrow">Frequently asked questions</p><h2>Before we get started</h2>'+faq+'</section>'
-  +'<section class="seo-service-directory section-shell"><p class="eyebrow">'+esc(name)+' / More capabilities</p><h2>Explore our other services</h2><div>'+servicePages.filter(([p])=>p!==path).map(([p,v])=>link(p,v.service.name)).join('')+'</div></section></main></div>';
-}
-function render(path,page){
+function render(path,page,markup){
   const url=origin+path;
   const graph=[business,website,{'@type':'WebPage','@id':url+'#webpage',url,name:page.title,description:page.description,isPartOf:{'@id':website['@id']},about:{'@id':business['@id']}}];
   if(path!=='/') {
@@ -57,13 +48,29 @@ function render(path,page){
     '<script type="application/ld+json" id="fenix-schema">'+JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c')+'</script>'
   ].join('\n');
   let html=base.replace(/<title>.*?<\/title>/s,'').replace(/<meta name="description"[^>]*>/,'').replace('</head>',tags+'\n</head>');
-  if(page.service) {
+  {
     if(style) html=html.replace('</head>','<link rel="stylesheet" href="/assets/'+style+'">\n</head>');
-    html=html.replace('<div id="root"></div>','<div id="root">'+serviceMarkup(path,page.service)+'</div>');
+    html=html.replace('<div id="root"></div>','<div id="root">'+markup+'</div>');
   }
   return html;
 }
-for(const [path,page] of Object.entries(pages)) writeFileSync(resolve('build',path==='/'?'index.html':path.slice(1)+'.html'),render(path,page));
+const server = await createServer({
+  mode: 'production',
+  resolve: { alias: { 'react-router-dom': 'react-router' } },
+  server: { middlewareMode: true, hmr: false, watch: null },
+  optimizeDeps: { noDiscovery: true, include: [] },
+});
+try {
+  const { StaticRouter } = await server.ssrLoadModule('react-router-dom');
+  const { default: PublicSite } = await server.ssrLoadModule('/src/pages/FenixPublicSite.tsx');
+  for (const [path, page] of Object.entries(pages)) {
+    const markup = renderToStaticMarkup(createElement(StaticRouter, { location: path }, createElement(PublicSite)));
+    const file = path === '/' ? 'index.html' : path.slice(1) + '.html';
+    writeFileSync(resolve('build', file), render(path, page, markup));
+  }
+} finally {
+  await server.close();
+}
 const sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+Object.keys(pages).map(p=>'  <url><loc>'+origin+p+'</loc></url>').join('\n')+'\n</urlset>\n';
 writeFileSync('build/sitemap.xml',sitemap);
 console.log('Generated SEO HTML for '+Object.keys(pages).length+' public routes and sitemap.xml');
