@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { applySeo, getServicePage, servicePages, type SeoPath, type ServiceContent } from '../seo'
 import { submitInquiry } from '../hooks/useInquiries'
 import { deliverContact } from '../lib/deliverContact'
+import { PhoenixWorld } from './PhoenixWorld'
 import { PhoenixCompanion } from './PhoenixCompanion'
 import { PhoenixChat } from './PhoenixChat'
 import './FenixPublicSite.css'
@@ -284,6 +285,7 @@ function Hero() {
           </div>
         </div>
         <div className="hero-sculpture">
+          <PhoenixWorld />
           <div className="phoenix-stage-grid" aria-hidden="true" />
           <div className="phoenix-orbit phoenix-orbit--outer" aria-hidden="true" />
           <div className="phoenix-orbit phoenix-orbit--inner" aria-hidden="true" />
