@@ -2,8 +2,8 @@
   "origin": "https://www.fenixsites.co.za",
   "pages": {
     "/": {
-      "title": "Fenix Sites | Web Design & Digital Agency, Cape Town",
-      "description": "Fenix Sites is a Cape Town digital agency offering professional website design, e-commerce, custom software, graphic design, printing and digital marketing."
+      "title": "Web Design Cape Town | Fenix Sites Digital Agency",
+      "description": "Fenix Sites is a Cape Town web design agency building responsive websites, online stores and custom software, with branding, printing and digital marketing services."
     },
     "/services": {
       "title": "Web Design, Software & Digital Marketing Cape Town | Fenix Sites",
@@ -15,19 +15,19 @@
     },
     "/about": {
       "title": "About Fenix Sites | Independent Cape Town Digital Agency",
-      "description": "Meet Fenix Sites, an independent Cape Town agency bringing website development, software, brand design, printing and digital marketing together."
+      "description": "Meet Fenix Sites, the Cape Town web design and development agency with a phoenix-inspired brand. Discover our approach, digital services and portfolio."
     },
     "/contact": {
       "title": "Contact Fenix Sites | Request a Website or Marketing Quote",
       "description": "Contact Fenix Sites in Cape Town for website design, software development, graphic design, print or digital marketing enquiries. Tell us about your project."
     },
     "/website-design-cape-town": {
-      "title": "Website Design Cape Town | Fenix Sites",
-      "description": "Professional website design and development in Cape Town for businesses, startups and organisations. Explore responsive websites, landing pages and redesigns.",
+      "title": "Web Designers Cape Town | Website Design & Development | Fenix Sites",
+      "description": "Cape Town web designers for small businesses and established companies. Explore custom responsive website design, redesigns, SEO foundations and real portfolio examples.",
       "service": {
         "name": "Website design",
-        "heading": "Website design in Cape Town",
-        "intro": "Give customers a clear, professional place to discover your business, understand your services and get in touch. Fenix Sites designs and develops responsive websites shaped around your goals, brand and audience.",
+        "heading": "Professional web designers in Cape Town",
+        "intro": "Fenix Sites is a Cape Town website design and development agency for businesses that need a professional, mobile-friendly online presence. We build custom business websites, landing pages and online stores with clear navigation, practical enquiry journeys and search-friendly foundations.",
         "inquiry": "Website design & development",
         "sections": [
           {
@@ -42,6 +42,24 @@
           {
             "heading": "From idea to launch",
             "text": "We start by understanding your business, your customers and the actions you want visitors to take. Then we agree on the pages, design direction and features before development, testing and launch. Explore our portfolio to see the range of websites we have built."
+          },
+          {
+            "heading": "How to choose the best web designer for your business",
+            "text": "Look beyond the visual design. Ask to see live projects, find out who owns the website and domain, and check what the quote includes. A useful website should be easy to navigate on a phone, explain your services clearly, offer a straightforward way to contact you and have a plan for hosting and ongoing updates."
+          },
+          {
+            "heading": "Website design for Cape Town businesses",
+            "text": "We serve businesses across Cape Town, including Hout Bay, Bellville and Sea Point. Whether you run a professional practice, local service business, retail shop or startup, we start with your customers' needs and recommend a scope that fits your actual requirements."
+          },
+          {
+            "heading": "What a website quote should cover",
+            "items": [
+              "Number of pages and the business goals each page serves",
+              "Mobile-responsive design, content requirements and enquiry forms",
+              "Hosting, domain ownership and ongoing maintenance responsibilities",
+              "Search-ready page titles, descriptions, sitemap and performance checks",
+              "Any additional requirements such as bookings, product catalogues or payment integrations"
+            ]
           }
         ],
         "faq": [
@@ -52,6 +70,18 @@
           {
             "q": "Will the website work on mobile devices?",
             "a": "Responsive design is part of our approach, so layouts and navigation adapt to phones, tablets and desktop screens."
+          },
+          {
+            "q": "How much does a website cost in Cape Town?",
+            "a": "Pricing depends on the number of pages, design scope, content, hosting and integrations. A straightforward company website and a custom online store have different requirements. Contact Fenix Sites for a written scope and tailored quote before committing."
+          },
+          {
+            "q": "Can you help my website appear on Google?",
+            "a": "We can build search-friendly foundations, including descriptive page titles, mobile-responsive layouts, clear content and a sitemap. Google decides when pages are indexed and where they rank; no designer can guarantee first place."
+          },
+          {
+            "q": "How do I compare Cape Town website designers?",
+            "a": "Review live examples of their work, ask about mobile usability, ownership, total costs, support and what happens after launch. Choose a designer whose approach fits your business goals rather than relying on a ranking claim."
           }
         ]
       }
