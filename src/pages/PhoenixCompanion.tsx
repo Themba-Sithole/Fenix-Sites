@@ -5,7 +5,7 @@ const sceneUrl = 'https://prod.spline.design/aWiAQXP4liy51ZEe/scene.splinecode'
 const clamp = (n: number, min = 0, max = 1) => Math.max(min, Math.min(max, n))
 const ease = (n: number) => n * n * (3 - 2 * n)
 
-export function PhoenixCompanion({ home, route, hidden }: { home: boolean; route: string; hidden: boolean }) {
+export function PhoenixCompanion({ home, route, hidden, onChat }: { home: boolean; route: string; hidden: boolean; onChat: () => void }) {
   const [enabled, setEnabled] = useState(false)
   const [ready, setReady] = useState(false)
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -138,7 +138,7 @@ export function PhoenixCompanion({ home, route, hidden }: { home: boolean; route
       else for (const key of ['x', 'y', 'scale', 'angle'] as const) current[key] += (target[key] - current[key]) * mix
       if (el) {
         el.style.transform = `translate3d(${current.x}px,${current.y}px,0) scale(${current.scale}) rotate(${current.angle}deg)`
-        el.dataset.mode = progress < .2 ? 'hero' : 'flight'
+        el.dataset.mode = progress >= .995 ? 'docked' : progress < .2 ? 'hero' : 'flight'
         el.dataset.burst = clickLift > .05 ? 'true' : 'false'
         el.style.setProperty('--flight-opacity', String(progress > .9 && !moving ? .82 : 1))
       }
@@ -181,6 +181,7 @@ export function PhoenixCompanion({ home, route, hidden }: { home: boolean; route
   }, [ready, enabled, home, hidden])
 
   const interact = () => {
+    if (!home || window.scrollY > 120) { onChat(); return }
     const app = runtime.current
     if (!app || performance.now() < clickUntil.current) return
     const heroClick = home && window.scrollY < 120

@@ -7,7 +7,7 @@
     },
     "/services": {
       "title": "Web Design, Software & Digital Marketing Cape Town | Fenix Sites",
-      "description": "Explore Fenix Sites services: website development, online stores, custom software, logo design, poster printing, social media management and business advertising."
+      "description": "Explore Fenix Sites website design, software, AI chatbots, on-site IT setup, graphic design, printing and digital marketing services in Cape Town."
     },
     "/portfolio": {
       "title": "Website Design & Software Portfolio | Fenix Sites Cape Town",
@@ -260,7 +260,79 @@
           }
         ]
       }
+    },
+    "/ai-chatbots-cape-town": {
+      "title": "AI Chatbots & Business Automation Cape Town | Fenix Sites",
+      "description": "Custom AI chatbot development, customer support assistants and business workflow automation for Cape Town companies.",
+      "service": {
+        "name": "AI chatbots & automation",
+        "heading": "AI chatbots and business automation in Cape Town",
+        "intro": "Give customers an immediate way to ask questions and find useful information. Fenix Sites builds branded website assistants and AI-assisted workflows around your business services, processes and privacy needs.",
+        "inquiry": "AI chatbots & automation",
+        "sections": [
+          {
+            "heading": "Intelligent business solutions",
+            "items": [
+              "Website chatbots and branded digital assistants",
+              "Knowledge-base question answering",
+              "Customer support and enquiry automation",
+              "AI-assisted workflow and API integrations"
+            ]
+          },
+          {
+            "heading": "Responsible AI deployment",
+            "text": "We define intended use, approved information, escalation paths and privacy requirements before connecting a model. We can discuss monitoring, model provider costs and safeguards as part of your project."
+          }
+        ],
+        "faq": [
+          {
+            "q": "Can you add an AI chatbot to my existing website?",
+            "a": "Yes. We can assess your website, knowledge sources and desired assistant behaviour before proposing an integration."
+          },
+          {
+            "q": "Can an AI assistant answer questions about my company?",
+            "a": "We can design an assistant around verified company information and direct visitors to a person when it cannot answer reliably."
+          }
+        ]
+      }
+    },
+    "/business-it-setup-cape-town": {
+      "title": "Business IT Setup & Desktop Installation Cape Town | Fenix Sites",
+      "description": "On-site business IT setup in Cape Town: desktop and laptop installation, workstation configuration, printers, basic office connectivity and support.",
+      "service": {
+        "name": "Business IT setup & support",
+        "heading": "On-site business IT setup in Cape Town",
+        "intro": "Get your office technology ready for day-to-day work. Fenix Sites helps businesses plan and configure desktops, laptops, software, peripherals and basic office connectivity on site.",
+        "inquiry": "Business IT setup & support",
+        "sections": [
+          {
+            "heading": "Workplace IT services",
+            "items": [
+              "Desktop and laptop setup and deployment",
+              "Workstation and software configuration",
+              "Printer and peripheral installation",
+              "Basic office network connectivity and device handover",
+              "Practical IT support and setup planning"
+            ]
+          },
+          {
+            "heading": "Plan your office setup",
+            "text": "Tell us the number of workstations, required software and equipment, site location and existing connectivity. We can discuss a suitable scope and quote, including whether hardware must be supplied separately."
+          }
+        ],
+        "faq": [
+          {
+            "q": "Can you set up computers at my company?",
+            "a": "Yes. We can discuss on-site desktop and laptop setup for businesses in Cape Town, including software and peripherals."
+          },
+          {
+            "q": "Can you assist with a new office setup?",
+            "a": "We can help scope workstation deployment, printers, basic connectivity and software setup. Contact us to discuss your office requirements."
+          }
+        ]
+      }
     }
   },
   "name": "Fenix Sites"
 }
+

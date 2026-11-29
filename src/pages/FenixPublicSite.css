@@ -912,3 +912,37 @@ fieldset legend span { float: right; margin-left: 25px; color: #66645f; text-tra
 }
 .fenix-public .project-image img[hidden]{display:none;}
 .fenix-public #capabilities {scroll-margin-top:82px;}
+
+.fenix-public .phoenix-companion[data-mode="docked"] {opacity:0;pointer-events:none;}
+.fenix-public .phoenix-companion[data-mode="docked"] .phoenix-interact {pointer-events:none;visibility:hidden;}
+.fenix-chat-launcher {position:fixed;z-index:70;right:20px;bottom:24px;display:flex;align-items:center;gap:9px;padding:9px 15px 9px 9px;border:1px solid #cda66990;border-radius:999px;background:#16140f;color:#f8dda2;box-shadow:0 8px 40px #0008;font:600 12px Inter,sans-serif;transition:transform .25s;}
+.fenix-chat-launcher:hover {transform:translateY(-4px);}
+.fenix-chat-launcher.has-phoenix {background:linear-gradient(120deg,#272013,#0c0d0e);}
+.fenix-chat-launcher img {width:36px;height:36px;border-radius:50%;object-fit:contain;}
+.fenix-chat-launcher i {width:7px;height:7px;background:#edbd69;border-radius:50%;box-shadow:0 0 10px #edbd69;}
+.fenix-chat-panel {position:fixed;z-index:90;right:20px;bottom:24px;width:min(390px,calc(100vw - 40px));max-height:min(620px,calc(100dvh - 100px));display:flex;flex-direction:column;background:#111214;border:1px solid #d6ac6660;border-radius:16px;overflow:hidden;box-shadow:0 18px 70px #000c;color:#f5f1e8;font:400 14px/1.55 Inter,sans-serif;animation:fenixChatIn .22s ease-out;}
+.fenix-chat-panel header {display:flex;align-items:center;gap:12px;padding:18px;background:linear-gradient(115deg,#362612,#171614);border-bottom:1px solid #d6ac6644;}
+.fenix-chat-panel header img {width:46px;height:46px;border-radius:50%;object-fit:contain;}
+.fenix-chat-panel header div {flex:1;}
+.fenix-chat-panel header strong,.fenix-chat-panel header small {display:block;}
+.fenix-chat-panel header small {font-size:11px;color:#e1bd7a;}
+.fenix-chat-panel header button {color:#f8dda2;font-size:26px;width:36px;height:36px;line-height:1;}
+.fenix-chat-messages {overflow:auto;min-height:110px;flex:1;display:flex;flex-direction:column;gap:10px;padding:16px;overscroll-behavior:contain;}
+.fenix-chat-message {max-width:90%;padding:11px 13px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;}
+.fenix-chat-message.assistant {background:#242423;color:#f0eadd;align-self:flex-start;border-bottom-left-radius:3px;}
+.fenix-chat-message.visitor {background:#dcb16b;color:#16110b;align-self:flex-end;border-bottom-right-radius:3px;}
+.fenix-chat-suggestions {padding:8px 14px;display:flex;flex-wrap:wrap;gap:6px;}
+.fenix-chat-suggestions button {font-size:10px;padding:6px 9px;border:1px solid #caa86a60;border-radius:20px;color:#f5d293;}
+.fenix-chat-panel form {display:flex;gap:8px;padding:12px 14px;border-top:1px solid #d6ac6630;}
+.fenix-chat-panel input {background:#1e2022;border:1px solid #5c513a;border-radius:8px;color:#f5f1e8;padding:10px;flex:1;min-width:0;font:inherit;}
+.fenix-chat-panel form button {border-radius:8px;background:#e8b45d;color:#171108;width:44px;font-size:22px;}
+.fenix-chat-panel form button:disabled {opacity:.4;}
+.fenix-chat-panel footer {padding:0 14px 12px;font-size:10px;color:#aca69a;}
+.fenix-chat-panel footer a {color:#f3cb83;text-decoration:underline;}
+.fenix-public .project-branded-preview {height:100%;min-height:200px;display:grid;place-content:center;gap:10px;text-align:center;background:radial-gradient(ellipse at 50% 70%,#39382a,#101214 70%);color:#efeee9;}
+.fenix-public .project-branded-preview > span,.fenix-public .project-branded-preview small {font:500 11px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#c4b5a2;}
+.fenix-public .project-branded-preview strong {font:700 clamp(45px,8vw,90px)/1 'Space Grotesk',sans-serif;letter-spacing:-.075em;}
+.fenix-public .project-branded-preview strong span {color:#dcb16b;}
+@keyframes fenixChatIn {from {opacity:0;transform:translateY(12px) scale(.98);}to{opacity:1;transform:none;}}
+@media(max-width:480px){.fenix-chat-panel {right:10px;bottom:12px;width:calc(100vw - 20px);max-height:calc(100dvh - 34px);}.fenix-chat-launcher{right:12px;bottom:14px;}}
+@media(prefers-reduced-motion:reduce){.fenix-chat-panel,.fenix-chat-launcher{animation:none;transition:none;}}

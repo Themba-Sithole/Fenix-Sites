@@ -4,6 +4,7 @@ import { applySeo, getServicePage, servicePages, type SeoPath, type ServiceConte
 import { submitInquiry } from '../hooks/useInquiries'
 import { deliverContact } from '../lib/deliverContact'
 import { PhoenixCompanion } from './PhoenixCompanion'
+import { PhoenixChat } from './PhoenixChat'
 import './FenixPublicSite.css'
 
 type View = 'home' | 'work' | 'services' | 'about' | 'contact'
@@ -110,10 +111,10 @@ const projects: Project[] = [
     action: 'Open App',
   },
   {
-    name: 'Hidiobs',
+    name: 'HidiJobs',
     category: 'Website project',
     filter: 'Websites',
-    url: 'https://hidiobs.com/',
+    url: 'https://hidijobs.com/',
     description: 'A website project. Further project details are still to be confirmed.',
     tone: '#d6d2c7',
   },
@@ -129,6 +130,8 @@ const serviceOptions = [
   'Graphic Design',
   'Printing Services',
   'Digital Marketing',
+  'AI chatbots & automation',
+  'Business IT setup & support',
 ]
 
 const icons = {
@@ -220,7 +223,7 @@ function ProjectCard({ project, large = false, onOpen }: { project: Project; lar
   return (
     <article className={`project-card project-card--${project.name.toLowerCase().replaceAll(' ', '-')} ${large ? 'project-card--large' : ''}`} style={{ '--project-tone': project.tone } as React.CSSProperties}>
       <button className="project-image" onClick={onOpen} aria-label={`View ${project.name} project details`}>
-        <img src={screenshot(project.url)} alt={`${project.name} website homepage preview`} loading={large ? 'eager' : 'lazy'} onError={event => { event.currentTarget.hidden = true }} />
+        {project.name === 'HidiJobs' ? <div className="project-branded-preview"><span>PORTFOLIO / WEBSITE</span><strong>Hidi<span>Jobs</span></strong><small>hidijobs.com</small></div> : <img src={screenshot(project.url)} alt={`${project.name} website homepage preview`} loading={large ? 'eager' : 'lazy'} onError={event => { event.currentTarget.hidden = true }} />}
         <span className="project-open">View project {icons.arrow}</span>
       </button>
       <div className="project-meta">
@@ -248,7 +251,7 @@ function ProjectModal({ project, close }: { project: Project; close: () => void 
       <article className="project-modal" role="dialog" aria-modal="true" aria-labelledby="project-title">
         <button className="modal-close" onClick={close} aria-label="Close project details">Close <span>×</span></button>
         <div className="modal-image" style={{ '--project-tone': project.tone } as React.CSSProperties}>
-          <img src={screenshot(project.url)} alt={`${project.name} website preview`} />
+          {project.name === 'HidiJobs' ? <div className="project-branded-preview"><span>PORTFOLIO / WEBSITE</span><strong>Hidi<span>Jobs</span></strong><small>hidijobs.com</small></div> : <img src={screenshot(project.url)} alt={`${project.name} website preview`} />}
         </div>
         <div className="modal-copy">
           <p className="eyebrow">{project.category}</p>
@@ -397,6 +400,20 @@ function WorkPage({ openProject }: { openProject: (project: Project) => void }) 
 
 const serviceGroups = [
   {
+    number: '03',
+    eyebrow: 'Fenix Sites / Intelligent Solutions',
+    title: 'AI chatbots & automation',
+    copy: 'Branded AI assistants that answer customer questions, streamline enquiries, and support practical business workflows.',
+    items: ['Website AI chatbots', 'Knowledge-base assistants', 'Customer support automation', 'AI workflow integration', 'Lead qualification', 'Privacy-conscious deployment'],
+  },
+  {
+    number: '04',
+    eyebrow: 'Fenix Sites / On-site IT',
+    title: 'Business IT setup & support',
+    copy: 'Practical on-site IT deployment for Cape Town businesses, from new workstations to a functional office technology setup.',
+    items: ['Desktop and laptop setup', 'Workstation configuration', 'Software installation', 'Printer and peripheral setup', 'Basic office connectivity', 'IT support and handover'],
+  },
+  {
     number: '01',
     eyebrow: 'Fenix Sites / Web & Software',
     title: 'Website design & development',
@@ -465,14 +482,14 @@ function ServicesPage({ navigate, inquire }: { navigate: (view: View, anchor?: s
         <div>{servicePages.map(item => <Link to={item.path} key={item.path}>{item.name} {icons.arrow}</Link>)}</div>
       </section>
       <section className="service-rows section-shell" id="web-software">
-        {serviceGroups.map((service) => (
+        {[...serviceGroups].sort((a, b) => a.number.localeCompare(b.number)).map((service) => (
           <article className="service-row" key={service.number}>
             <div className="service-number">{service.number}</div>
             <div><p className="eyebrow">{service.eyebrow}</p><h2>{service.title}</h2></div>
             <div>
               <p>{service.copy}</p>
               <ul>{service.items.map((item) => <li key={item}>{item}</li>)}</ul>
-              <ArrowLink onClick={() => inquire(service.title === 'Software development' ? 'Software development' : 'Website design & development')}>Enquire about this service</ArrowLink>
+              <ArrowLink onClick={() => inquire(service.title)}>Enquire about this service</ArrowLink>
             </div>
           </article>
         ))}
@@ -750,6 +767,18 @@ export default function FenixPublicSite() {
   const path = location.pathname.replace(/^\/|\/$/g, '')
   const service = getServicePage('/' + path)
   const view: View = service ? 'services' : path === 'portfolio' ? 'work' : ['work', 'services', 'about', 'contact'].includes(path) ? path as View : 'home'
+  const [chatOpen, setChatOpen] = useState(false)
+  const [phoenixDocked, setPhoenixDocked] = useState(false)
+  useEffect(() => {
+    const sync = () => {
+      const hero = document.querySelector('.hero-sculpture')
+      setPhoenixDocked(view !== 'home' || window.scrollY >= (hero?.getBoundingClientRect().height || window.innerHeight) * .72)
+    }
+    sync()
+    window.addEventListener('scroll', sync, { passive: true })
+    window.addEventListener('resize', sync)
+    return () => { window.removeEventListener('scroll', sync); window.removeEventListener('resize', sync) }
+  }, [view])
   useEffect(() => {
     const canonicalPath: SeoPath = service ? service.path : view === 'home' ? '/' : view === 'work' ? '/portfolio' : '/' + view as SeoPath
     applySeo(canonicalPath, Boolean(service) || path === '' || ['work', 'portfolio', 'services', 'about', 'contact'].includes(path))
@@ -792,7 +821,8 @@ export default function FenixPublicSite() {
       {view === 'about' && <AboutPage navigate={navigate} />}
       {view === 'contact' && <ContactPage key={location.key} preselected={preselected} />}
       <Footer />
-      <PhoenixCompanion home={view === 'home'} route={location.pathname} hidden={Boolean(project)} />
+      <PhoenixCompanion home={view === 'home'} route={location.pathname} hidden={Boolean(project)} onChat={() => setChatOpen(true)} />
+      <PhoenixChat open={chatOpen} onOpen={() => setChatOpen(true)} onClose={() => setChatOpen(false)} collapsedPhoenix={phoenixDocked} hidden={Boolean(project)} />
       {project && <ProjectModal project={project} close={closeProject} />}
     </div>
   )

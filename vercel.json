@@ -70,6 +70,14 @@
       "destination": "/digital-marketing-cape-town.html"
     },
     {
+      "source": "/ai-chatbots-cape-town",
+      "destination": "/ai-chatbots-cape-town.html"
+    },
+    {
+      "source": "/business-it-setup-cape-town",
+      "destination": "/business-it-setup-cape-town.html"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
