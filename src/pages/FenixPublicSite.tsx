@@ -306,7 +306,8 @@ function Hero() {
               <path d="M240 126 L240 289 M225 223 L240 243 255 223" stroke="#fff4c8" strokeWidth="1" opacity=".75"/>
             </svg>
           </button>
-          <div className="phoenix-stage-caption"><span>01 / THE PHOENIX</span><span><i /> TAP TO IGNITE</span></div>
+          <PhoenixCompanion />
+          <div className="phoenix-stage-caption"><span>01 / THE PHOENIX</span><span><i /> MOVE TO EXPLORE · TAP TO IGNITE</span></div>
         </div>
       </div>
       <div className="hero-foot"><a href="#capabilities"><span>↓</span> Scroll to explore</a><div>DESIGN <b>+</b> ENGINEERING <b>+</b> CULTURE</div><span>FENIX / STUDIO</span></div>
@@ -768,17 +769,6 @@ export default function FenixPublicSite() {
   const service = getServicePage('/' + path)
   const view: View = service ? 'services' : path === 'portfolio' ? 'work' : ['work', 'services', 'about', 'contact'].includes(path) ? path as View : 'home'
   const [chatOpen, setChatOpen] = useState(false)
-  const [phoenixDocked, setPhoenixDocked] = useState(false)
-  useEffect(() => {
-    const sync = () => {
-      const hero = document.querySelector('.hero-sculpture')
-      setPhoenixDocked(view !== 'home' || window.scrollY >= (hero?.getBoundingClientRect().height || window.innerHeight) * .72)
-    }
-    sync()
-    window.addEventListener('scroll', sync, { passive: true })
-    window.addEventListener('resize', sync)
-    return () => { window.removeEventListener('scroll', sync); window.removeEventListener('resize', sync) }
-  }, [view])
   useEffect(() => {
     const canonicalPath: SeoPath = service ? service.path : view === 'home' ? '/' : view === 'work' ? '/portfolio' : '/' + view as SeoPath
     applySeo(canonicalPath, Boolean(service) || path === '' || ['work', 'portfolio', 'services', 'about', 'contact'].includes(path))
@@ -821,8 +811,7 @@ export default function FenixPublicSite() {
       {view === 'about' && <AboutPage navigate={navigate} />}
       {view === 'contact' && <ContactPage key={location.key} preselected={preselected} />}
       <Footer />
-      <PhoenixCompanion home={view === 'home'} route={location.pathname} hidden={Boolean(project)} onChat={() => setChatOpen(true)} />
-      <PhoenixChat open={chatOpen} onOpen={() => setChatOpen(true)} onClose={() => setChatOpen(false)} collapsedPhoenix={phoenixDocked} hidden={Boolean(project)} />
+      <PhoenixChat open={chatOpen} onOpen={() => setChatOpen(true)} onClose={() => setChatOpen(false)} collapsedPhoenix={false} hidden={Boolean(project)} />
       {project && <ProjectModal project={project} close={closeProject} />}
     </div>
   )
