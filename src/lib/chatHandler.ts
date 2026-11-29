@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { agencyFacts, serviceAnswer } from '../src/lib/phoenixKnowledge'
+import { agencyFacts, serviceAnswer } from './phoenixKnowledge'
 
 const limits = new Map<string, { count: number; expires: number }>()
 const WINDOW = 60_000
@@ -44,3 +44,4 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(200).json({ answer: serviceAnswer(question), mode: 'guide' })
   }
 }
+

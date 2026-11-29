@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import ts from 'typescript'
+import { createRequire } from 'node:module'
 const transpile = source => ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText
 const asModule = source => 'data:text/javascript;base64,' + Buffer.from(source).toString('base64')
 const knowledgeUrl = asModule(transpile(readFileSync('src/lib/phoenixKnowledge.ts','utf8')))
 const { serviceAnswer } = await import(knowledgeUrl)
 assert.match(serviceAnswer('AI chatbot'), /AI chatbots/)
 assert.match(serviceAnswer('set up desktops'), /on-site IT setup/)
-const handlerUrl = asModule(transpile(readFileSync('api/chat.ts', 'utf8').replace('../src/lib/phoenixKnowledge', knowledgeUrl)))
-const { default: handler } = await import(handlerUrl)
+const require = createRequire(import.meta.url)
+const handler = require('../api/chat.js')
 const oldKey = process.env.GROQ_API_KEY
 const oldFetch = globalThis.fetch
 const call = async (body, method = 'POST') => {
