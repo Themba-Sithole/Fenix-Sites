@@ -626,6 +626,10 @@ function ContactPage({ preselected }: { preselected: string[] }) {
     const email = String(data.get('email') || '').trim()
     if (!email) nextErrors.email = 'Please add your email address.'
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) nextErrors.email = 'Enter a valid email address.'
+    const phone = String(data.get('phone') || '').trim()
+    if (phone && (!/^\+?[\d\s().-]+$/.test(phone) || !/^\d{7,15}$/.test(phone.replace(/\D/g, '')))) {
+      nextErrors.phone = 'Enter a valid phone number, including the country code if applicable.'
+    }
     if (!selected.length) nextErrors.services = 'Choose at least one service.'
     if (!String(data.get('brief') || '').trim()) nextErrors.brief = 'Give us a short outline of the project.'
     setErrors(nextErrors)
@@ -646,7 +650,7 @@ function ContactPage({ preselected }: { preselected: string[] }) {
       await deliverContact({
         name: String(data.get('name')).trim(),
         email,
-        phone: null,
+        phone: phone || null,
         budget: null,
         service: selected.join(', '),
         message: [String(data.get('brief')).trim(), ...details].join('\n'),
@@ -679,7 +683,10 @@ function ContactPage({ preselected }: { preselected: string[] }) {
             <Field label="Your name" name="name" required error={errors.name} placeholder="Name" />
             <Field label="Email address" name="email" type="email" required error={errors.email} placeholder="you@business.com" />
           </div>
-          <Field label="Business name" name="business" placeholder="Company or brand" />
+          <div className="field-grid">
+            <Field label="Phone number (optional)" name="phone" type="tel" error={errors.phone} placeholder="+27 82 123 4567" />
+            <Field label="Business name" name="business" placeholder="Company or brand" />
+          </div>
           <fieldset className={errors.services ? 'has-error' : ''}>
             <legend>What can we help with? <span>Select all that apply</span></legend>
             <div className="service-selector">
@@ -731,7 +738,7 @@ function Field({ label, name, type = 'text', required, error, placeholder }: { l
   return (
     <label className={`field ${error ? 'has-error' : ''}`}>
       <span>{label}{required && ' *'}</span>
-      <input name={name} type={type} placeholder={placeholder} />
+      <input name={name} type={type} placeholder={placeholder} autoComplete={type === 'tel' ? 'tel' : undefined} aria-invalid={error ? true : undefined} />
       {error && <small className="field-error">{error}</small>}
     </label>
   )
