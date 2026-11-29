@@ -271,7 +271,7 @@ function Hero({ navigate }: { navigate: (view: View) => void }) {
       <div className="hero-layout">
         <div className="hero-copy">
           <h1><span>Built to make</span><span>an <em>impact.</em></span></h1>
-          <p>Cape Town digital agency for website design, software development, branding, print and digital marketing.</p>
+          <p>Cape Town web design and development agency for business websites, software, branding, print and digital marketing.</p>
           <div className="hero-actions">
             <button className="button button--ember" onClick={() => navigate('work')}>Explore our work {icons.arrow}</button>
             <button className="button button--ghost" onClick={() => navigate('contact')}>Start a project</button>
@@ -293,7 +293,7 @@ function Home({ navigate, openProject }: { navigate: (view: View, anchor?: strin
         <article className="home-capability home-capability--digital">
           <h2>Web &<br />Software</h2>
           <p>Websites, e-commerce and custom software designed to make the business easier to understand and use.</p>
-          <ArrowLink onClick={() => navigate('services', 'web-software')}>Explore web & software</ArrowLink>
+          <Link className="arrow-link" to="/website-design-cape-town"><span>Website design in Cape Town</span>{icons.arrow}</Link>
         </article>
         <article className="home-capability home-capability--marketing">
           <h2>Fenix Sites<br /><em>Marketing</em></h2>
@@ -400,6 +400,15 @@ function ServiceLanding({ service }: { service: ServiceContent & { path: SeoPath
       <section className="section-shell seo-service-details">
         {service.sections.map(section => <article key={section.heading}><h2>{section.heading}</h2>{section.text && <p>{section.text}</p>}{section.items && <ul>{section.items.map(item => <li key={item}>{item}</li>)}</ul>}</article>)}
       </section>
+      {service.path === '/website-design-cape-town' && (
+        <section className="seo-service-directory section-shell">
+          <p className="eyebrow">Proof in the portfolio</p>
+          <h2>Explore real website design projects</h2>
+          <p>See how different businesses present their services and products online.</p>
+          <div>{projects.filter(project => ['NewTech Global', 'ChikwamaPay', 'D-S Panel Shop', 'The Standard Barber'].includes(project.name)).map(project => <a href={project.url} target="_blank" rel="noreferrer" key={project.name}>{project.name} — {project.category} {icons.external}</a>)}</div>
+          <Link className="arrow-link" to="/portfolio"><span>See all projects and descriptions</span>{icons.arrow}</Link>
+        </section>
+      )}
       <section className="seo-faq section-shell">
         <p className="eyebrow">Frequently asked questions</p>
         <h2>Before we get started</h2>
@@ -523,6 +532,12 @@ function AboutPage({ navigate }: { navigate: (view: View) => void }) {
             <p>That joined-up approach keeps the work clear. Fewer handovers. Less drift. One team looking at how the whole business shows up.</p>
           </div>
         </div>
+      </section>
+      <section className="seo-faq section-shell">
+        <p className="eyebrow">Our name</p>
+        <h2>Looking for Phoenix Sites?</h2>
+        <p>Our official business name is Fenix Sites, with a phoenix-inspired logo. If you were searching for “Phoenix Sites” and meant the Cape Town web design agency at fenixsites.co.za, you are in the right place.</p>
+        <Link className="arrow-link" to="/website-design-cape-town"><span>Explore our Cape Town website design services</span>{icons.arrow}</Link>
       </section>
       <section className="principles section-shell">
         <p className="eyebrow">How we work</p>
