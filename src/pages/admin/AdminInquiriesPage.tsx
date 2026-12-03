@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Mail, Phone, Trash2, UserPlus, Check, Archive, Eye } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Mail, Phone, Trash2, UserPlus, Check, Archive, Send } from "lucide-react";
 import { useInquiries } from "../../hooks/useInquiries";
 import { useClients } from "../../hooks/useClients";
 import type { Inquiry, InquiryStatus } from "../../lib/types/database";
@@ -43,7 +44,7 @@ const statusColors: Record<InquiryStatus, string> = {
 };
 
 export function AdminInquiriesPage() {
-  const { inquiries, loading, updateInquiry, deleteInquiry } = useInquiries();
+  const { inquiries, loading, error, refetch, updateInquiry, deleteInquiry } = useInquiries();
   const { createClient } = useClients();
   const [filter, setFilter] = useState<InquiryStatus | "all">("all");
   const [search, setSearch] = useState("");
@@ -82,6 +83,14 @@ export function AdminInquiriesPage() {
         title="Inquiries"
         description="Contact form submissions from your website"
       />
+
+      {error && (
+        <div role="alert" className={`${adminCardClass} p-4 mb-4`}>
+          <p className="text-sm text-gray-300 mb-3">{error}</p>
+          <p className="text-sm text-gray-400 mb-3">Messages received through Formspree during an outage are available in your Formspree inbox and notification emails.</p>
+          <Button onClick={() => void refetch()} className={adminBtnOutlineClass}>Retry</Button>
+        </div>
+      )}
 
       <AdminToolbar>
         <Input
@@ -183,12 +192,14 @@ export function AdminInquiriesPage() {
                 <Archive className="w-4 h-4 mr-1" />
                 Archive
               </Button>
-              <a href={`mailto:${selected.email}`}>
-                <Button size="sm" variant="outline" className={adminBtnOutlineClass}>
-                  <Eye className="w-4 h-4 mr-1" />
+              <Button size="sm" variant="outline" className={adminBtnOutlineClass} asChild>
+                <Link
+                  to={`/admin/email?to=${encodeURIComponent(selected.email)}&name=${encodeURIComponent(selected.name)}&inquiry=${encodeURIComponent(selected.id)}&subject=${encodeURIComponent(`Re: your enquiry with Fenix Sites`)}`}
+                >
+                  <Send className="w-4 h-4 mr-1" />
                   Reply via Email
-                </Button>
-              </a>
+                </Link>
+              </Button>
               <Button size="sm" variant="outline" className="border-red-500/30 text-red-400" onClick={() => setDeleteId(selected.id)}>
                 <Trash2 className="w-4 h-4 mr-1" />
                 Delete

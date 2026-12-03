@@ -31,6 +31,9 @@ const AdminClientFormPage = lazy(() =>
 const AdminInquiriesPage = lazy(() =>
   import("./pages/admin/AdminInquiriesPage").then((m) => ({ default: m.AdminInquiriesPage }))
 );
+const AdminEmailPage = lazy(() =>
+  import("./pages/admin/AdminEmailPage").then((m) => ({ default: m.AdminEmailPage }))
+);
 const AdminAnalyticsPage = lazy(() =>
   import("./pages/admin/AdminAnalyticsPage").then((m) => ({ default: m.AdminAnalyticsPage }))
 );
@@ -130,6 +133,14 @@ export default function App() {
                   }
                 />
                 <Route
+                  path="email"
+                  element={
+                    <RequireRole roles={["super_admin", "admin", "editor"]}>
+                      <AdminEmailPage />
+                    </RequireRole>
+                  }
+                />
+                <Route
                   path="messages"
                   element={
                     <RequireRole roles={["super_admin", "admin", "editor"]}>
@@ -171,4 +182,3 @@ export default function App() {
     </AuthProvider>
   );
 }
-

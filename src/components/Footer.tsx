@@ -178,7 +178,7 @@ export function Footer() {
                       repeat: Infinity,
                     }}
                   />
-                  <img src={logo} alt="FenixSites Logo" className="h-8 w-auto relative z-10" />
+                  <img src={logo} alt="Fenix Sites Logo" className="h-8 w-auto relative z-10" />
                 </motion.div>
                 <motion.span 
                   className="text-white"
@@ -194,7 +194,7 @@ export function Footer() {
                     repeat: Infinity,
                   }}
                 >
-                  FenixSites
+                  Fenix Sites
                 </motion.span>
               </div>
               
@@ -332,7 +332,7 @@ export function Footer() {
               }}
             >
               <Sparkles className="w-4 h-4 text-[#edcca5]" />
-              © {new Date().getFullYear()} FenixSites. All rights reserved.
+              © {new Date().getFullYear()} Fenix Sites. All rights reserved.
             </motion.p>
             
             <div className="flex items-center gap-6">

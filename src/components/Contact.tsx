@@ -8,11 +8,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./ui/accordion";
 import { Badge } from "./ui/badge";
 import { motion } from "motion/react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { submitInquiry } from "../hooks/useInquiries";
-import { isSupabaseConfigured } from "../lib/supabase";
+import { deliverContact } from "../lib/deliverContact";
 
 export function Contact() {
+  const submitting = useRef(false);
   const [formStatus, setFormStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
   const [formData, setFormData] = useState({
     name: '',
@@ -40,6 +41,8 @@ export function Contact() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting.current) return;
+    submitting.current = true;
     setFormStatus('sending');
     
     try {
@@ -52,73 +55,23 @@ export function Contact() {
         message: formData.message,
       };
 
-      if (isSupabaseConfigured) {
-        const { error: inquiryError } = await submitInquiry(inquiryPayload);
-        if (inquiryError) {
-          throw new Error(inquiryError);
-        }
-
-        // Notify via Formspree in the background (non-blocking)
-        void fetch('https://formspree.io/f/mgvqqopy', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            ...formData,
-            _replyto: formData.email,
-            _subject: `New Contact Form Submission from ${formData.name}`,
-            _to: 'tjsgamerspro1@gmail.com',
-          }),
-        }).catch(() => undefined);
-
-        setFormStatus('success');
-        setFormData({
-          name: '',
-          email: '',
-          phone: '',
-          budget: '',
-          service: '',
-          message: '',
-        });
-      } else {
-        const response = await fetch('https://formspree.io/f/mgvqqopy', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            ...formData,
-            _replyto: formData.email,
-            _subject: `New Contact Form Submission from ${formData.name}`,
-            _to: 'tjsgamerspro1@gmail.com',
-          }),
-        });
-
-        if (!response.ok) {
-          throw new Error('Failed to send message');
-        }
-
-        setFormStatus('success');
-        setFormData({
-          name: '',
-          email: '',
-          phone: '',
-          budget: '',
-          service: '',
-          message: '',
-        });
-      }
+      await deliverContact(inquiryPayload, submitInquiry);
+      setFormStatus('success');
+      setFormData({ name: '', email: '', phone: '', budget: '', service: '', message: '' });
     } catch (error) {
       console.error('Error sending form:', error);
       setFormStatus('error');
+    } finally {
+      submitting.current = false;
     }
-
-    setTimeout(() => setFormStatus('idle'), 3000);
   };
 
   const contactInfo = [
     {
       icon: Mail,
       title: "Email",
-      value: "tjsgamerspro1@gmail.com",
-      link: "mailto:tjsgamerspro1@gmail.com",
+      value: "info@fenixsites.co.za",
+      link: "mailto:info@fenixsites.co.za",
       description: "Send us an email anytime"
     },
     {
@@ -360,17 +313,25 @@ export function Contact() {
                   disabled={formStatus === 'sending'}
                   className="w-full bg-gradient-to-r from-[#cd3f2c] to-[#db7d30] hover:from-[#b33624] hover:to-[#c56d28]"
                 >
-                  {formStatus === 'idle' && (
+                  {(formStatus === 'idle' || formStatus === 'success') && (
                     <>
                       Send Message
                       <Send className="ml-2 w-4 h-4" />
                     </>
                   )}
                   {formStatus === 'sending' && 'Sending...'}
-                  {formStatus === 'success' && 'Message Sent!'}
                   {formStatus === 'error' && 'Error - Try Again'}
                 </Button>
 
+                {formStatus === 'success' && (
+                  <p role="status" className="text-sm text-green-400 text-center">Message sent! We'll be in touch soon.</p>
+                )}
+                {formStatus === 'error' && (
+                  <p role="alert" className="text-sm text-red-400 text-center">
+                    We couldn't send your message. Your details are still here so you can retry, or{' '}
+                    <a href="mailto:info@fenixsites.co.za" className="underline">email us directly</a>.
+                  </p>
+                )}
                 <p className="text-sm text-gray-500 text-center">
                   We'll respond within 24 hours during business days
                 </p>

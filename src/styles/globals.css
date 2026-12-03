@@ -40,7 +40,7 @@
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
   
-  /* Custom FenixSites colors */
+  /* Custom Fenix Sites colors */
   --fenix-red: #cd3f2c;
   --fenix-orange: #db7d30;
   --fenix-cream: #edcca5;
@@ -123,7 +123,7 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
   
-  /* Custom FenixSites colors */
+  /* Custom Fenix Sites colors */
   --color-fenix-red: var(--fenix-red);
   --color-fenix-orange: var(--fenix-orange);
   --color-fenix-cream: var(--fenix-cream);

@@ -44,7 +44,7 @@ export function About() {
   const milestones = [
   {
     year: "2024",
-    title: "FenixSites Launched",
+    title: "Fenix Sites Launched",
     description: "Started the agency to provide modern, high-quality digital solutions."
   },
   {
@@ -443,7 +443,7 @@ export function About() {
                     viewport={{ once: true }}
                     transition={{ delay: 0.4 }}
                   >
-                    At FenixSites, we blend cutting-edge technology with creative excellence to deliver 
+                    At Fenix Sites, we blend cutting-edge technology with creative excellence to deliver 
                     <span className="text-[#edcca5]"> transformative digital experiences</span>. From concept to reality, 
                     we're your partners in digital innovation.
                   </motion.p>

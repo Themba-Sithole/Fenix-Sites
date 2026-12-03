@@ -57,7 +57,7 @@ function formatZAR(amount: number) {
   }).format(amount);
 }
 
-const BOSS_EMAIL = "tjsgamerspro1@gmail.com";
+const BOSS_EMAIL = "themba@fenixsites.co.za";
 
 export function AdminDashboardPage() {
   const { hasRole, user, profile } = useAuth();

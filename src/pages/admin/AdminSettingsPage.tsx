@@ -21,9 +21,9 @@ import {
 const defaultSettings: UserSettings = {
   email_notifications: true,
   compact_sidebar: false,
-  agency_name: "FenixSites",
-  agency_phone: "",
-  agency_email: "",
+  agency_name: "Fenix Sites",
+  agency_phone: "+27 62 334 7216",
+  agency_email: "info@fenixsites.co.za",
   default_currency: "ZAR",
 };
 

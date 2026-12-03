@@ -1,5 +1,5 @@
 export const brand = {
-  name: "FenixSites",
+  name: "Fenix Sites",
   tagline: "Premium Web Design Agency",
   headline: "We craft digital experiences that",
   headlineAccent: "convert.",
@@ -75,7 +75,7 @@ export const testimonials = [
     project: "E-Commerce Website",
     avatar: "SM",
     rating: 5,
-    text: "FenixSites created a beautiful online store for my boutique. The design is modern and easy for customers to use — I'm already seeing sales come through online.",
+    text: "Fenix Sites created a beautiful online store for my boutique. The design is modern and easy for customers to use — I'm already seeing sales come through online.",
   },
   {
     name: "Michael Chen",

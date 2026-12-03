@@ -64,7 +64,7 @@ export function AdminProjectsPage() {
     <AdminPage>
       <AdminPageHeader
         title="Projects"
-        description="Manage portfolio projects shown on your site"
+        description="Manage CRM portfolio records. The public homepage currently uses curated projects in src/lib/portfolio.ts — keep both in sync when publishing."
         actions={
           <Link to="/admin/projects/new">
             <Button className={adminBtnPrimaryClass}>

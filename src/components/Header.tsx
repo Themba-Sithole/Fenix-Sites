@@ -139,7 +139,7 @@ export function Header() {
               >
                 <img 
                   src={logo} 
-                  alt="FenixSites Logo" 
+                  alt="Fenix Sites Logo" 
                   className="h-10 w-auto relative z-10"
                 />
                 {/* Holographic overlay */}
@@ -168,7 +168,7 @@ export function Header() {
                   repeat: Infinity,
                 }}
               >
-                FenixSites
+                Fenix Sites
               </motion.span>
             </Link>
           </motion.div>
