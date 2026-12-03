@@ -1,4 +1,4 @@
-import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react'
+import { type CSSProperties, type FormEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { applySeo, getServicePage, servicePages, type SeoPath, type ServiceContent } from '../seo'
 import { submitInquiry } from '../hooks/useInquiries'
@@ -224,7 +224,7 @@ function Header({ current, navigate }: { current: View; navigate: (view: View, a
 
 function ProjectCard({ project, large = false, onOpen }: { project: Project; large?: boolean; onOpen: () => void }) {
   return (
-    <article className={`project-card project-card--${project.name.toLowerCase().replaceAll(' ', '-')} ${large ? 'project-card--large' : ''}`} style={{ '--project-tone': project.tone } as React.CSSProperties}>
+    <article className={`project-card project-card--${project.name.toLowerCase().replaceAll(' ', '-')} ${large ? 'project-card--large' : ''}`} style={{ '--project-tone': project.tone } as CSSProperties}>
       <button className="project-image" onClick={onOpen} aria-label={`View ${project.name} project details`}>
         {project.name === 'HidiJobs' ? <div className="project-branded-preview"><span>PORTFOLIO / WEBSITE</span><strong>Hidi<span>Jobs</span></strong><small>hidijobs.com</small></div> : <img src={screenshot(project.url)} alt={`${project.name} website homepage preview`} loading={large ? 'eager' : 'lazy'} onError={event => { event.currentTarget.hidden = true }} />}
         <span className="project-open">View project {icons.arrow}</span>
@@ -253,7 +253,7 @@ function ProjectModal({ project, close }: { project: Project; close: () => void 
     <div className="modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && close()}>
       <article className="project-modal" role="dialog" aria-modal="true" aria-labelledby="project-title">
         <button className="modal-close" onClick={close} aria-label="Close project details">Close <span>×</span></button>
-        <div className="modal-image" style={{ '--project-tone': project.tone } as React.CSSProperties}>
+        <div className="modal-image" style={{ '--project-tone': project.tone } as CSSProperties}>
           {project.name === 'HidiJobs' ? <div className="project-branded-preview"><span>PORTFOLIO / WEBSITE</span><strong>Hidi<span>Jobs</span></strong><small>hidijobs.com</small></div> : <img src={screenshot(project.url)} alt={`${project.name} website preview`} />}
         </div>
         <div className="modal-copy">
@@ -487,13 +487,16 @@ function ServiceLanding({ service }: { service: ServiceContent & { path: SeoPath
 function ServicesPage({ navigate, inquire }: { navigate: (view: View, anchor?: string) => void; inquire: (service: string) => void }) {
   return (
     <main className="page services-page">
-      <section className="services-hero">
+      <section className="services-hero alive-hero" data-alive-hero>
         <div className="services-hero-atmosphere" aria-hidden="true">
-          <img src="/images/digital-marketing.webp" alt="" />
+          <img src="/images/digital-marketing.webp" alt="" data-alive-parallax="0.12" />
           <div className="services-hero-veil" />
+          <span className="alive-ember alive-ember--a" />
+          <span className="alive-ember alive-ember--b" />
+          <span className="alive-ash" />
         </div>
         <div className="section-shell services-hero-copy reveal-in is-visible">
-          <p className="eyebrow">Fenix Sites / Capabilities</p>
+          <p className="eyebrow"><i className="alive-signal" aria-hidden="true" /> Fenix Sites / Capabilities</p>
           <h1>Everything it takes<br />to <em>show up well.</em></h1>
           <p>Digital products, creative systems and campaigns from one Cape Town studio — so the build, brand and launch stay aligned.</p>
           <div className="services-path-jump" aria-label="Jump to service groups">
@@ -510,7 +513,12 @@ function ServicesPage({ navigate, inquire }: { navigate: (view: View, anchor?: s
         </div>
         <div className="services-index-list">
           {servicePages.map((item, index) => (
-            <Link to={item.path} key={item.path} className="services-index-item">
+            <Link
+              to={item.path}
+              key={item.path}
+              className="services-index-item reveal-in"
+              style={{ '--reveal-delay': `${80 + index * 55}ms` } as CSSProperties}
+            >
               <span>{String(index + 1).padStart(2, '0')}</span>
               <strong>{item.name}</strong>
               {icons.arrow}
@@ -525,8 +533,12 @@ function ServicesPage({ navigate, inquire }: { navigate: (view: View, anchor?: s
           <h2>Websites, software,<br />AI and <em>on-site IT.</em></h2>
           <p>From a clear business website to custom tools, assistants and practical office technology — built to be used every day.</p>
         </div>
-        {serviceGroups.map((service) => (
-          <article className="service-row reveal-in" key={service.number}>
+        {serviceGroups.map((service, index) => (
+          <article
+            className="service-row reveal-in"
+            key={service.number}
+            style={{ '--reveal-delay': `${index * 90}ms` } as CSSProperties}
+          >
             <div className="service-number">{service.number}</div>
             <div>
               <p className="eyebrow">{service.eyebrow}</p>
@@ -545,7 +557,7 @@ function ServicesPage({ navigate, inquire }: { navigate: (view: View, anchor?: s
       </section>
 
       <section className="marketing-intro section-shell" id="marketing">
-        <div className="marketing-glow" aria-hidden="true" />
+        <div className="marketing-glow alive-glow" aria-hidden="true" />
         <p className="eyebrow reveal-in">Fenix Sites Marketing / 05–07</p>
         <h2 className="reveal-in">From a sharper identity<br />to a <em>wider audience.</em></h2>
         <p className="reveal-in">A connected creative division for businesses that need design made, materials printed and campaigns put into market.</p>
@@ -592,9 +604,9 @@ function ServicesPage({ navigate, inquire }: { navigate: (view: View, anchor?: s
         <p className="eyebrow">How a project moves</p>
         <h2 id="engagement-heading">Brief. Build. <em>Launch.</em></h2>
         <ol className="engagement-steps">
-          <li><span>01</span><strong>Brief</strong><p>Share goals, audience and constraints so we can scope the right mix of services.</p></li>
-          <li><span>02</span><strong>Build</strong><p>Design and develop the digital product, creative system or campaign as one thread.</p></li>
-          <li><span>03</span><strong>Launch</strong><p>Ship live assets, print and marketing with a clear handover for what comes next.</p></li>
+          <li className="reveal-in" style={{ '--reveal-delay': '60ms' } as CSSProperties}><span>01</span><strong>Brief</strong><p>Share goals, audience and constraints so we can scope the right mix of services.</p></li>
+          <li className="reveal-in" style={{ '--reveal-delay': '140ms' } as CSSProperties}><span>02</span><strong>Build</strong><p>Design and develop the digital product, creative system or campaign as one thread.</p></li>
+          <li className="reveal-in" style={{ '--reveal-delay': '220ms' } as CSSProperties}><span>03</span><strong>Launch</strong><p>Ship live assets, print and marketing with a clear handover for what comes next.</p></li>
         </ol>
       </section>
 
@@ -632,13 +644,16 @@ function ServiceFeature({ number, title, image, alt, copy, items, id, path, onIn
 function AboutPage({ navigate }: { navigate: (view: View) => void }) {
   return (
     <main className="page about-page">
-      <section className="about-hero">
+      <section className="about-hero alive-hero" data-alive-hero>
         <div className="about-hero-media" aria-hidden="true">
-          <img src="/images/fenix-sculpture.webp" alt="" />
+          <img src="/images/fenix-sculpture.webp" alt="" data-alive-parallax="0.16" />
           <div className="about-hero-veil" />
+          <span className="alive-ember alive-ember--a" />
+          <span className="alive-ember alive-ember--b" />
+          <span className="alive-ash" />
         </div>
         <div className="section-shell about-hero-copy reveal-in is-visible">
-          <p className="eyebrow">About / Fenix Sites</p>
+          <p className="eyebrow"><i className="alive-signal" aria-hidden="true" /> About / Fenix Sites</p>
           <p className="about-hero-brand">Fenix Sites</p>
           <h1>One agency for the build,<br />the brand, and <em>the launch.</em></h1>
           <p>Cape Town web design, software, creative and marketing — joined so your business shows up clearly online and in the world.</p>
@@ -650,10 +665,10 @@ function AboutPage({ navigate }: { navigate: (view: View) => void }) {
       </section>
 
       <section className="about-story section-shell">
-        <div className="about-story-visual reveal-in">
+        <div className="about-story-visual reveal-in alive-media">
           <img src="/images/marketing-spread.webp" alt="Sample Fenix Sites creative system across print and digital formats" loading="lazy" />
         </div>
-        <div className="about-story-copy reveal-in">
+        <div className="about-story-copy reveal-in" style={{ '--reveal-delay': '120ms' } as CSSProperties}>
           <p className="eyebrow">The studio</p>
           <h2>Build it. Brand it.<br /><em>Take it further.</em></h2>
           <p>Clients hire us to build the digital product, create the visual system around it, produce the physical pieces and put the message in front of more people.</p>
@@ -667,8 +682,12 @@ function AboutPage({ navigate }: { navigate: (view: View) => void }) {
           <h2 id="about-process-heading">A clear path from brief to live.</h2>
         </div>
         <ol className="about-process-track">
-          {aboutProcess.map((step) => (
-            <li className="reveal-in" key={step.number}>
+          {aboutProcess.map((step, index) => (
+            <li
+              className="reveal-in"
+              key={step.number}
+              style={{ '--reveal-delay': `${index * 110}ms` } as CSSProperties}
+            >
               <span>{step.number}</span>
               <h3>{step.title}</h3>
               <p>{step.copy}</p>
@@ -928,13 +947,15 @@ export default function FenixPublicSite() {
   }, [project])
 
   useEffect(() => {
-    const nodes = document.querySelectorAll('.fenix-public .reveal-in')
-    if (!nodes.length) return
+    const root = document.querySelector('.fenix-public')
+    if (!root) return
+    const nodes = root.querySelectorAll('.reveal-in')
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (reduce) {
       nodes.forEach((node) => node.classList.add('is-visible'))
       return
     }
+
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -944,10 +965,30 @@ export default function FenixPublicSite() {
           }
         })
       },
-      { threshold: 0.16, rootMargin: '0px 0px -8% 0px' },
+      { threshold: 0.14, rootMargin: '0px 0px -6% 0px' },
     )
     nodes.forEach((node) => observer.observe(node))
-    return () => observer.disconnect()
+
+    const heroes = root.querySelectorAll<HTMLElement>('[data-alive-hero]')
+    const onScroll = () => {
+      heroes.forEach((hero) => {
+        const rect = hero.getBoundingClientRect()
+        if (rect.bottom < 0 || rect.top > window.innerHeight) return
+        const progress = Math.min(1, Math.max(0, -rect.top / Math.max(rect.height, 1)))
+        hero.style.setProperty('--alive-scroll', progress.toFixed(3))
+        hero.querySelectorAll<HTMLElement>('[data-alive-parallax]').forEach((layer) => {
+          const amount = Number(layer.dataset.aliveParallax || 0.1)
+          layer.style.transform = `translate3d(0, ${(progress * amount * 120).toFixed(1)}px, 0) scale(1.08)`
+        })
+      })
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('scroll', onScroll)
+    }
   }, [location.pathname])
 
   return (
