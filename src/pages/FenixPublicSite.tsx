@@ -3,6 +3,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { applySeo, getServicePage, servicePages, type SeoPath, type ServiceContent } from '../seo'
 import { submitInquiry } from '../hooks/useInquiries'
 import { deliverContact } from '../lib/deliverContact'
+import { brand, mailto, telHref } from '../lib/brand'
+import { PrivacyPage, TermsPage } from './LegalPages'
 import { PhoenixWorld } from './PhoenixWorld'
 import { PhoenixCompanion } from './PhoenixCompanion'
 import { PhoenixChat } from './PhoenixChat'
@@ -211,8 +213,8 @@ function Header({ current, navigate }: { current: View; navigate: (view: View, a
             {links.map((link, index) => <button key={link.view} onClick={() => go(link.view)}>{link.label} <span>0{index + 2}</span></button>)}
           </nav>
           <div className="mobile-menu-contact">
-            <a href="mailto:tjsgamerspro1@gmail.com">tjsgamerspro1@gmail.com</a>
-            <a href="tel:+27623347216">+27 62 334 7216</a>
+            <a href={mailto}>{brand.email}</a>
+            <a href={telHref}>{brand.phoneDisplay}</a>
           </div>
         </div>
       )}
@@ -673,9 +675,9 @@ function ContactPage({ preselected }: { preselected: string[] }) {
           <h1>What are we<br /><em>building?</em></h1>
           <p>Tell us what you need, where you are in the process and what a good outcome looks like.</p>
           <div className="contact-direct">
-            <a href="mailto:tjsgamerspro1@gmail.com">tjsgamerspro1@gmail.com</a>
-            <a href="tel:+27623347216">+27 62 334 7216</a>
-            <span>Hout Bay, Cape Town<br />South Africa</span>
+            <a href={mailto}>{brand.email}</a>
+            <a href={telHref}>{brand.phoneDisplay}</a>
+            <span>{brand.location}<br />{brand.country}</span>
           </div>
         </div>
         <form className="contact-form" onSubmit={submit} noValidate>
@@ -763,10 +765,10 @@ function Footer() {
       <div className="footer-grid">
         <div><p className="footer-label">Explore</p><Link to="/portfolio">Work</Link><Link to="/services">Services</Link><Link to="/about">About</Link><Link to="/contact">Contact</Link></div>
         <div><p className="footer-label">Services</p>{servicePages.map(item => <Link to={item.path} key={item.path}>{item.name}</Link>)}</div>
-        <div><p className="footer-label">Contact</p><a href="mailto:tjsgamerspro1@gmail.com">tjsgamerspro1@gmail.com</a><a href="tel:+27623347216">+27 62 334 7216</a><span>Hout Bay, Cape Town</span></div>
-        <div><p className="footer-label">Social</p><a href="https://www.instagram.com/fenixsite/" target="_blank" rel="noreferrer">Instagram ↗</a><a href="https://www.facebook.com/profile.php?id=61584104951139" target="_blank" rel="noreferrer">Facebook ↗</a><a href="https://www.linkedin.com/company/fenix-sites/" target="_blank" rel="noreferrer">LinkedIn ↗</a></div>
+        <div><p className="footer-label">Contact</p><a href={mailto}>{brand.email}</a><a href={telHref}>{brand.phoneDisplay}</a><span>{brand.location}</span></div>
+        <div><p className="footer-label">Social</p><a href={brand.social.instagram} target="_blank" rel="noreferrer">Instagram ↗</a><a href={brand.social.facebook} target="_blank" rel="noreferrer">Facebook ↗</a><a href={brand.social.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a></div>
       </div>
-      <div className="footer-bottom"><span>© {new Date().getFullYear()} Fenix Sites</span><span>Independent digital agency</span><button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>Back to top ↑</button></div>
+      <div className="footer-bottom"><span>© {new Date().getFullYear()} {brand.name}</span><span><Link to="/privacy">Privacy</Link> · <Link to="/terms">Terms</Link></span><button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>Back to top ↑</button></div>
     </footer>
   )
 }
@@ -776,12 +778,27 @@ export default function FenixPublicSite() {
   const routerNavigate = useNavigate()
   const path = location.pathname.replace(/^\/|\/$/g, '')
   const service = getServicePage('/' + path)
-  const view: View = service ? 'services' : path === 'portfolio' ? 'work' : ['work', 'services', 'about', 'contact'].includes(path) ? path as View : 'home'
+  const legal = path === 'privacy' || path === 'terms' ? path : null
+  const view: View = legal
+    ? 'home'
+    : service
+      ? 'services'
+      : path === 'portfolio'
+        ? 'work'
+        : ['work', 'services', 'about', 'contact'].includes(path)
+          ? path as View
+          : 'home'
   const [chatOpen, setChatOpen] = useState(false)
   useEffect(() => {
+    if (legal) {
+      document.title = legal === 'privacy'
+        ? 'Privacy Policy | Fenix Sites'
+        : 'Terms of Use | Fenix Sites'
+      return
+    }
     const canonicalPath: SeoPath = service ? service.path : view === 'home' ? '/' : view === 'work' ? '/portfolio' : '/' + view as SeoPath
     applySeo(canonicalPath, Boolean(service) || path === '' || ['work', 'portfolio', 'services', 'about', 'contact'].includes(path))
-  }, [view, path, service])
+  }, [view, path, service, legal])
   const project = location.hash === '#project'
     ? projects.find((item) => item.name === location.state?.project) ?? null
     : null
@@ -814,11 +831,13 @@ export default function FenixPublicSite() {
   return (
     <div className="fenix-public">
       <Header current={view} navigate={navigate} />
-      {view === 'home' && <Home navigate={navigate} openProject={openProject} />}
-      {view === 'work' && <WorkPage openProject={openProject} />}
-      {service ? <ServiceLanding service={service} /> : view === 'services' && <ServicesPage navigate={navigate} inquire={inquire} />}
-      {view === 'about' && <AboutPage navigate={navigate} />}
-      {view === 'contact' && <ContactPage key={location.key} preselected={preselected} />}
+      {legal === 'privacy' && <PrivacyPage />}
+      {legal === 'terms' && <TermsPage />}
+      {!legal && view === 'home' && <Home navigate={navigate} openProject={openProject} />}
+      {!legal && view === 'work' && <WorkPage openProject={openProject} />}
+      {!legal && (service ? <ServiceLanding service={service} /> : view === 'services' && <ServicesPage navigate={navigate} inquire={inquire} />)}
+      {!legal && view === 'about' && <AboutPage navigate={navigate} />}
+      {!legal && view === 'contact' && <ContactPage key={location.key} preselected={preselected} />}
       <Footer />
       <PhoenixChat open={chatOpen} onOpen={() => setChatOpen(true)} onClose={() => setChatOpen(false)} collapsedPhoenix={false} hidden={Boolean(project)} />
       {project && <ProjectModal project={project} close={closeProject} />}
