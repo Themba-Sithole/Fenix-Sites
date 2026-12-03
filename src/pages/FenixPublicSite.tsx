@@ -492,7 +492,7 @@ function ServicesPage({ navigate, inquire }: { navigate: (view: View, anchor?: s
           <img src="/images/digital-marketing.webp" alt="" />
           <div className="services-hero-veil" />
         </div>
-        <div className="section-shell services-hero-copy reveal-in">
+        <div className="section-shell services-hero-copy reveal-in is-visible">
           <p className="eyebrow">Fenix Sites / Capabilities</p>
           <h1>Everything it takes<br />to <em>show up well.</em></h1>
           <p>Digital products, creative systems and campaigns from one Cape Town studio — so the build, brand and launch stay aligned.</p>
@@ -637,7 +637,7 @@ function AboutPage({ navigate }: { navigate: (view: View) => void }) {
           <img src="/images/fenix-sculpture.webp" alt="" />
           <div className="about-hero-veil" />
         </div>
-        <div className="section-shell about-hero-copy reveal-in">
+        <div className="section-shell about-hero-copy reveal-in is-visible">
           <p className="eyebrow">About / Fenix Sites</p>
           <p className="about-hero-brand">Fenix Sites</p>
           <h1>One agency for the build,<br />the brand, and <em>the launch.</em></h1>
