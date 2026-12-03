@@ -193,8 +193,14 @@ function Header({ current, navigate }: { current: View; navigate: (view: View, a
     setOpen(false)
     navigate(view)
   }
+  useEffect(() => {
+    if (!open) return
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = previous }
+  }, [open])
   return (
-    <header className="site-header">
+    <header className={`site-header${open ? ' is-menu-open' : ''}`}>
       <Link className="brand-button" to="/" onClick={() => setOpen(false)} aria-label="Fenix Sites home"><Brand /></Link>
       <nav className="desktop-nav" aria-label="Main navigation">
         {links.map((link) => (
@@ -206,7 +212,7 @@ function Header({ current, navigate }: { current: View; navigate: (view: View, a
         <span /><span />
       </button>
       {open && (
-        <div className="mobile-menu">
+        <div className="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu">
           <div className="mobile-menu-number">Menu / 05</div>
           <nav aria-label="Mobile navigation">
             <button onClick={() => go('home')}>Home <span>01</span></button>

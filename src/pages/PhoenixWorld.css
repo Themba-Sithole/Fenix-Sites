@@ -46,13 +46,39 @@
 .world-code-lines i { width:65%; height:2px; background:linear-gradient(90deg,#edb564 27%,transparent 27% 30%,#a4a9a6 30% 79%,transparent 79% 83%,#95817b 83%); }
 .world-code-lines i:nth-child(even) { width:77%; margin-left:9%; }
 @media(max-width:768px) {
-  .fenix-public .hero-sculpture:has(.world-services) { height:clamp(250px,54vw,380px); padding-bottom:44px; }
-  .world-services { inset:auto 0 0; display:flex; justify-content:center; gap:5px; }
-  .world-services .world-panel { position:static; width:auto; min-height:44px; align-items:center; padding:7px 9px; transform:none; }
+  .fenix-public .hero-sculpture:has(.world-services) {
+    height:clamp(280px,58vw,400px);
+    padding-bottom:56px;
+  }
+  .world-services {
+    inset:auto 0 0;
+    display:flex;
+    justify-content:center;
+    align-items:stretch;
+    flex-wrap:wrap;
+    gap:6px;
+    padding:0 10px 2px;
+    box-sizing:border-box;
+  }
+  .world-services .world-panel {
+    position:static;
+    width:auto;
+    max-width:100%;
+    min-height:40px;
+    align-items:center;
+    padding:8px 10px;
+    transform:none;
+    flex:0 1 auto;
+  }
   .world-panel > span[aria-hidden] { display:none; }
-  .world-label {font-size:11px;}
-  .phoenix-world { bottom:30px; }
+  .world-label {font-size:10px; white-space:nowrap;}
+  .phoenix-world { bottom:48px; }
   .world-globe { width:min(50%,195px); left:50%; transform:translateX(-50%); }
+}
+@media(max-width:380px) {
+  .world-services { gap:5px; padding:0 6px; }
+  .world-services .world-panel { padding:7px 8px; }
+  .world-label {font-size:9px;}
 }
 @media(prefers-reduced-motion:reduce) {
   .world-services .world-panel,.world-chart i { transition:none; }
