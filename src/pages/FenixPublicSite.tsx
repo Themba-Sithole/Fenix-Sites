@@ -405,25 +405,12 @@ function WorkPage({ openProject }: { openProject: (project: Project) => void }) 
 
 const serviceGroups = [
   {
-    number: '03',
-    eyebrow: 'Fenix Sites / Intelligent Solutions',
-    title: 'AI chatbots & automation',
-    copy: 'Branded AI assistants that answer customer questions, streamline enquiries, and support practical business workflows.',
-    items: ['Website AI chatbots', 'Knowledge-base assistants', 'Customer support automation', 'AI workflow integration', 'Lead qualification', 'Privacy-conscious deployment'],
-  },
-  {
-    number: '04',
-    eyebrow: 'Fenix Sites / On-site IT',
-    title: 'Business IT setup & support',
-    copy: 'Practical on-site IT deployment for Cape Town businesses, from new workstations to a functional office technology setup.',
-    items: ['Desktop and laptop setup', 'Workstation configuration', 'Software installation', 'Printer and peripheral setup', 'Basic office connectivity', 'IT support and handover'],
-  },
-  {
     number: '01',
     eyebrow: 'Fenix Sites / Web & Software',
     title: 'Website design & development',
     copy: 'Responsive, high-performance websites designed around a clear message and a useful customer journey.',
     items: ['Business websites', 'Landing pages', 'E-commerce', 'Mobile-first builds', 'SEO-ready foundations', 'Hosting & domain management'],
+    path: '/website-design-cape-town',
   },
   {
     number: '02',
@@ -431,7 +418,31 @@ const serviceGroups = [
     title: 'Software development',
     copy: 'Focused digital products and business tools with interfaces people can understand and use.',
     items: ['Web applications', 'Business tools', 'Booking systems', 'Product interfaces', 'API integrations', 'Ongoing support'],
+    path: '/software-development-cape-town',
   },
+  {
+    number: '03',
+    eyebrow: 'Fenix Sites / Intelligent Solutions',
+    title: 'AI chatbots & automation',
+    copy: 'Branded AI assistants that answer customer questions, streamline enquiries, and support practical business workflows.',
+    items: ['Website AI chatbots', 'Knowledge-base assistants', 'Customer support automation', 'AI workflow integration', 'Lead qualification', 'Privacy-conscious deployment'],
+    path: '/ai-chatbots-cape-town',
+  },
+  {
+    number: '04',
+    eyebrow: 'Fenix Sites / On-site IT',
+    title: 'Business IT setup & support',
+    copy: 'Practical on-site IT deployment for Cape Town businesses, from new workstations to a functional office technology setup.',
+    items: ['Desktop and laptop setup', 'Workstation configuration', 'Software installation', 'Printer and peripheral setup', 'Basic office connectivity', 'IT support and handover'],
+    path: '/business-it-setup-cape-town',
+  },
+]
+
+const aboutProcess = [
+  { number: '01', title: 'Understand', copy: 'Define the audience, the offer and what the work needs to achieve before choosing the format.' },
+  { number: '02', title: 'Design', copy: 'Build a visual direction that holds together across a website, identity and campaign.' },
+  { number: '03', title: 'Build', copy: 'Turn the direction into a fast, accessible digital product and practical creative materials.' },
+  { number: '04', title: 'Launch', copy: 'Put the website, print and digital campaign into market as one connected experience.' },
 ]
 
 function ServiceLanding({ service }: { service: ServiceContent & { path: SeoPath } }) {
@@ -476,68 +487,117 @@ function ServiceLanding({ service }: { service: ServiceContent & { path: SeoPath
 function ServicesPage({ navigate, inquire }: { navigate: (view: View, anchor?: string) => void; inquire: (service: string) => void }) {
   return (
     <main className="page services-page">
-      <section className="page-intro section-shell">
-        <p className="eyebrow">Capabilities / From build to reach</p>
-        <h1>Everything it takes<br />to <em>show up well.</em></h1>
-        <p>Fenix Sites combines digital build expertise with a dedicated marketing division for brand, print and campaign execution.</p>
+      <section className="services-hero">
+        <div className="services-hero-atmosphere" aria-hidden="true">
+          <img src="/images/digital-marketing.webp" alt="" />
+          <div className="services-hero-veil" />
+        </div>
+        <div className="section-shell services-hero-copy reveal-in">
+          <p className="eyebrow">Fenix Sites / Capabilities</p>
+          <h1>Everything it takes<br />to <em>show up well.</em></h1>
+          <p>Digital products, creative systems and campaigns from one Cape Town studio — so the build, brand and launch stay aligned.</p>
+          <div className="services-path-jump" aria-label="Jump to service groups">
+            <a href="#digital-build"><span>01</span>Digital build</a>
+            <a href="#marketing"><span>02</span>Marketing</a>
+          </div>
+        </div>
       </section>
-      <section className="seo-service-directory section-shell">
-        <p className="eyebrow">Explore by service</p>
-        <h2>Find the right service for your business</h2>
-        <div>{servicePages.map(item => <Link to={item.path} key={item.path}>{item.name} {icons.arrow}</Link>)}</div>
+
+      <section className="services-index section-shell reveal-in" aria-labelledby="services-index-heading">
+        <div className="services-index-head">
+          <p className="eyebrow">Quick index</p>
+          <h2 id="services-index-heading">Find the right service</h2>
+        </div>
+        <div className="services-index-list">
+          {servicePages.map((item, index) => (
+            <Link to={item.path} key={item.path} className="services-index-item">
+              <span>{String(index + 1).padStart(2, '0')}</span>
+              <strong>{item.name}</strong>
+              {icons.arrow}
+            </Link>
+          ))}
+        </div>
       </section>
-      <section className="service-rows section-shell" id="web-software">
-        {[...serviceGroups].sort((a, b) => a.number.localeCompare(b.number)).map((service) => (
-          <article className="service-row" key={service.number}>
+
+      <section className="service-rows section-shell" id="digital-build">
+        <div className="service-group-intro reveal-in">
+          <p className="eyebrow">Digital build / 01–04</p>
+          <h2>Websites, software,<br />AI and <em>on-site IT.</em></h2>
+          <p>From a clear business website to custom tools, assistants and practical office technology — built to be used every day.</p>
+        </div>
+        {serviceGroups.map((service) => (
+          <article className="service-row reveal-in" key={service.number}>
             <div className="service-number">{service.number}</div>
-            <div><p className="eyebrow">{service.eyebrow}</p><h2>{service.title}</h2></div>
+            <div>
+              <p className="eyebrow">{service.eyebrow}</p>
+              <h2>{service.title}</h2>
+            </div>
             <div>
               <p>{service.copy}</p>
               <ul>{service.items.map((item) => <li key={item}>{item}</li>)}</ul>
-              <ArrowLink onClick={() => inquire(service.title)}>Enquire about this service</ArrowLink>
+              <div className="service-row-actions">
+                <Link className="arrow-link" to={service.path}><span>Explore this service</span>{icons.arrow}</Link>
+                <ArrowLink onClick={() => inquire(service.title)}>Enquire</ArrowLink>
+              </div>
             </div>
           </article>
         ))}
       </section>
+
       <section className="marketing-intro section-shell" id="marketing">
         <div className="marketing-glow" aria-hidden="true" />
-        <p className="eyebrow">Fenix Sites Marketing</p>
-        <h2>From a sharper identity<br />to a <em>wider audience.</em></h2>
-        <p>A connected creative division for businesses that need design made, materials printed and campaigns put into market.</p>
+        <p className="eyebrow reveal-in">Fenix Sites Marketing / 05–07</p>
+        <h2 className="reveal-in">From a sharper identity<br />to a <em>wider audience.</em></h2>
+        <p className="reveal-in">A connected creative division for businesses that need design made, materials printed and campaigns put into market.</p>
       </section>
+
       <section className="marketing-services section-shell">
         <ServiceFeature
-          number="03"
+          number="05"
           title="Graphic Design"
           image="/images/brand-design.webp"
-          alt="Illustrative example of an identity and editorial layout system"
+          alt="Identity and editorial layout system sample"
           copy="Clear, versatile visual design across the pieces your business uses every day."
           items={['Poster design', 'Pamphlet and flyer design', 'Birthday card design', 'Logo design']}
           id="graphic-design"
+          path="/graphic-design-cape-town"
           onInquire={() => inquire('Graphic Design')}
         />
         <ServiceFeature
-          number="04"
+          number="06"
           title="Printing Services"
           image="/images/printing.webp"
-          alt="Illustrative example of glossy print, poster and banner finishes"
+          alt="Glossy print, poster and banner finish samples"
           copy="Design-ready physical output with practical choices for format, finish and scale."
           items={['Glossy paper printing', 'Poster printing in A4, A3 and A2', 'Banner printing', 'Printing of custom designs']}
           id="printing"
+          path="/printing-services-cape-town"
           onInquire={() => inquire('Printing Services')}
           reverse
         />
         <ServiceFeature
-          number="05"
+          number="07"
           title="Digital Marketing"
           image="/images/digital-marketing.webp"
-          alt="Illustrative example of coordinated digital campaign creative across formats"
+          alt="Coordinated digital campaign creative across formats"
           copy="Coordinated campaigns that keep your business visible and your message consistent."
           items={['Social media management', 'Business advertising', 'Brand awareness and client exposure']}
           id="digital-marketing"
+          path="/digital-marketing-cape-town"
           onInquire={() => inquire('Digital Marketing')}
         />
       </section>
+
+      <section className="engagement-strip section-shell reveal-in" aria-labelledby="engagement-heading">
+        <p className="eyebrow">How a project moves</p>
+        <h2 id="engagement-heading">Brief. Build. <em>Launch.</em></h2>
+        <ol className="engagement-steps">
+          <li><span>01</span><strong>Brief</strong><p>Share goals, audience and constraints so we can scope the right mix of services.</p></li>
+          <li><span>02</span><strong>Build</strong><p>Design and develop the digital product, creative system or campaign as one thread.</p></li>
+          <li><span>03</span><strong>Launch</strong><p>Ship live assets, print and marketing with a clear handover for what comes next.</p></li>
+        </ol>
+      </section>
+
       <section className="seo-faq section-shell" aria-labelledby="service-faq">
         <p className="eyebrow">Your project / Frequently asked questions</p>
         <h2 id="service-faq">Questions before we start?</h2>
@@ -551,16 +611,19 @@ function ServicesPage({ navigate, inquire }: { navigate: (view: View, anchor?: s
   )
 }
 
-function ServiceFeature({ number, title, image, alt, copy, items, id, onInquire, reverse = false }: { number: string; title: string; image: string; alt: string; copy: string; items: string[]; id: string; onInquire: () => void; reverse?: boolean }) {
+function ServiceFeature({ number, title, image, alt, copy, items, id, path, onInquire, reverse = false }: { number: string; title: string; image: string; alt: string; copy: string; items: string[]; id: string; path: string; onInquire: () => void; reverse?: boolean }) {
   return (
-    <article className={`service-feature ${reverse ? 'service-feature--reverse' : ''}`} id={id}>
-      <div className="service-photo"><img src={image} alt={alt} loading="lazy" /><span>Illustrative service example</span></div>
+    <article className={`service-feature ${reverse ? 'service-feature--reverse' : ''} reveal-in`} id={id}>
+      <div className="service-photo"><img src={image} alt={alt} loading="lazy" /></div>
       <div className="service-feature-copy">
         <p className="eyebrow">Marketing service / {number}</p>
         <h2>{title}</h2>
         <p>{copy}</p>
         <ul>{items.map((item) => <li key={item}><span>↳</span>{item}</li>)}</ul>
-        <ArrowLink onClick={onInquire}>Enquire about {title}</ArrowLink>
+        <div className="service-row-actions">
+          <Link className="arrow-link" to={path}><span>Explore this service</span>{icons.arrow}</Link>
+          <ArrowLink onClick={onInquire}>Enquire about {title}</ArrowLink>
+        </div>
       </div>
     </article>
   )
@@ -569,40 +632,76 @@ function ServiceFeature({ number, title, image, alt, copy, items, id, onInquire,
 function AboutPage({ navigate }: { navigate: (view: View) => void }) {
   return (
     <main className="page about-page">
-      <section className="page-intro section-shell">
-        <p className="eyebrow">About / Fenix Sites</p>
-        <h1>One agency for the build,<br />the brand, and <em>the launch.</em></h1>
-      </section>
-      <section className="about-manifesto section-shell">
-        <div className="manifesto-mark"><div className="ember-core"><span /></div></div>
-        <div>
-          <p className="lead">Fenix Sites is a Cape Town agency bringing web development, software, creative design, printing and marketing together.</p>
-          <div className="manifesto-columns">
-            <p>Clients hire us to build the digital product, create the visual system around it, produce the physical pieces and put the message in front of more people.</p>
-            <p>That joined-up approach keeps the work clear. Fewer handovers. Less drift. One team looking at how the whole business shows up.</p>
+      <section className="about-hero">
+        <div className="about-hero-media" aria-hidden="true">
+          <img src="/images/fenix-sculpture.webp" alt="" />
+          <div className="about-hero-veil" />
+        </div>
+        <div className="section-shell about-hero-copy reveal-in">
+          <p className="eyebrow">About / Fenix Sites</p>
+          <p className="about-hero-brand">Fenix Sites</p>
+          <h1>One agency for the build,<br />the brand, and <em>the launch.</em></h1>
+          <p>Cape Town web design, software, creative and marketing — joined so your business shows up clearly online and in the world.</p>
+          <div className="hero-actions">
+            <Link className="button button--ember" to="/contact">Start a project {icons.arrow}</Link>
+            <button className="button button--ghost" onClick={() => navigate('work')}>See the work {icons.arrow}</button>
           </div>
         </div>
       </section>
-      <section className="seo-faq section-shell">
-        <p className="eyebrow">Our name</p>
-        <h2>Looking for Phoenix Sites?</h2>
-        <p>Our official business name is Fenix Sites, with a phoenix-inspired logo. If you were searching for “Phoenix Sites” and meant the Cape Town web design agency at fenixsites.co.za, you are in the right place.</p>
-        <Link className="arrow-link" to="/website-design-cape-town"><span>Explore our Cape Town website design services</span>{icons.arrow}</Link>
-      </section>
-      <section className="principles section-shell">
-        <p className="eyebrow">How we work</p>
-        <div className="principle-grid principle-grid--four">
-          <article><span>01 / Understand</span><h3>Read the brief</h3><p>Define the audience, the offer and what the work needs to achieve before choosing the format.</p></article>
-          <article><span>02 / Design</span><h3>Shape the idea</h3><p>Build a visual direction that can hold together across a website, identity and campaign.</p></article>
-          <article><span>03 / Build</span><h3>Make it useful</h3><p>Turn the direction into a fast, accessible digital product and practical creative materials.</p></article>
-          <article><span>04 / Launch</span><h3>Take it live</h3><p>Put the website, print and digital campaign into market as one connected experience.</p></article>
+
+      <section className="about-story section-shell">
+        <div className="about-story-visual reveal-in">
+          <img src="/images/marketing-spread.webp" alt="Sample Fenix Sites creative system across print and digital formats" loading="lazy" />
+        </div>
+        <div className="about-story-copy reveal-in">
+          <p className="eyebrow">The studio</p>
+          <h2>Build it. Brand it.<br /><em>Take it further.</em></h2>
+          <p>Clients hire us to build the digital product, create the visual system around it, produce the physical pieces and put the message in front of more people.</p>
+          <p>That joined-up approach keeps the work clear. Fewer handovers. Less drift. One team looking at how the whole business shows up.</p>
         </div>
       </section>
-      <section className="breadth section-shell">
+
+      <section className="about-process section-shell" aria-labelledby="about-process-heading">
+        <div className="about-process-head reveal-in">
+          <p className="eyebrow">How we work</p>
+          <h2 id="about-process-heading">A clear path from brief to live.</h2>
+        </div>
+        <ol className="about-process-track">
+          {aboutProcess.map((step) => (
+            <li className="reveal-in" key={step.number}>
+              <span>{step.number}</span>
+              <h3>{step.title}</h3>
+              <p>{step.copy}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="about-presence section-shell reveal-in">
+        <div>
+          <p className="eyebrow">Based in Cape Town</p>
+          <h2>{brand.location}</h2>
+          <p>Independent digital studio working with businesses across South Africa — on-site when it helps, remote when it doesn’t.</p>
+        </div>
+        <div className="about-presence-contact">
+          <a href={mailto}>{brand.email}</a>
+          <a href={telHref}>{brand.phoneDisplay}</a>
+          <Link className="button button--ghost" to="/services">Explore services {icons.arrow}</Link>
+        </div>
+      </section>
+
+      <section className="about-breadth section-shell reveal-in">
         <p className="eyebrow">Breadth, not buzzwords</p>
         <h2>From a security installer to a fintech product. From an online shop to a basketball app.</h2>
         <ArrowLink onClick={() => navigate('work')}>See the portfolio</ArrowLink>
       </section>
+
+      <aside className="about-name-note section-shell reveal-in">
+        <p className="eyebrow">Our name</p>
+        <p>Officially <strong>Fenix Sites</strong> — with a phoenix-inspired mark. If you searched for “Phoenix Sites” and meant the Cape Town agency at fenixsites.co.za, you’re in the right place.</p>
+        <Link className="arrow-link" to="/website-design-cape-town"><span>Cape Town website design</span>{icons.arrow}</Link>
+      </aside>
+
       <ContactBanner navigate={navigate} />
     </main>
   )
@@ -827,6 +926,29 @@ export default function FenixPublicSite() {
     document.body.style.overflow = project ? 'hidden' : ''
     return () => { document.body.style.overflow = '' }
   }, [project])
+
+  useEffect(() => {
+    const nodes = document.querySelectorAll('.fenix-public .reveal-in')
+    if (!nodes.length) return
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduce) {
+      nodes.forEach((node) => node.classList.add('is-visible'))
+      return
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible')
+            observer.unobserve(entry.target)
+          }
+        })
+      },
+      { threshold: 0.16, rootMargin: '0px 0px -8% 0px' },
+    )
+    nodes.forEach((node) => observer.observe(node))
+    return () => observer.disconnect()
+  }, [location.pathname])
 
   return (
     <div className="fenix-public">
