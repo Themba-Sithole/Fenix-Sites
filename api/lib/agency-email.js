@@ -1,18 +1,18 @@
-import { createClient } from "@supabase/supabase-js";
-import { Resend } from "resend";
+const { createClient } = require("@supabase/supabase-js");
+const { Resend } = require("resend");
 
 const STAFF_ROLES = new Set(["super_admin", "admin", "editor"]);
 
-export const AGENCY_SENDERS = {
+const AGENCY_SENDERS = {
   info: {
-    id: "info" as const,
+    id: "info",
     email: "info@fenixsites.co.za",
     fromName: "Fenix Sites",
     signOff: "Fenix Sites",
     title: "Cape Town digital agency",
   },
   themba: {
-    id: "themba" as const,
+    id: "themba",
     email: "themba@fenixsites.co.za",
     fromName: "Themba Sithole",
     signOff: "Themba Sithole",
@@ -20,37 +20,19 @@ export const AGENCY_SENDERS = {
   },
 };
 
-export type AgencySenderId = keyof typeof AGENCY_SENDERS;
-
-export type AgencyEmailInput = {
-  to: string;
-  toName?: string;
-  subject: string;
-  body: string;
-  replyTo?: string;
-  fromIdentity?: AgencySenderId | string;
-  clientId?: string | null;
-  inquiryId?: string | null;
-};
-
-export type AgencyEmailResult = {
-  status: number;
-  body: Record<string, unknown>;
-};
-
 const LOGO_URL = "https://www.fenixsites.co.za/fenix-logo.png";
 const SITE_URL = "https://www.fenixsites.co.za";
 const PHONE = "+27 62 334 7216";
 
-function escapeHtml(value: string) {
-  return value
+function escapeHtml(value) {
+  return String(value)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 }
 
-function paragraphsToHtml(body: string) {
+function paragraphsToHtml(body) {
   return body
     .split(/\n{2,}/)
     .map((block) => {
@@ -60,22 +42,14 @@ function paragraphsToHtml(body: string) {
     .join("");
 }
 
-export function resolveAgencySender(
-  identity?: string,
-  fallbackEmail = "info@fenixsites.co.za",
-  fallbackName = "Fenix Sites"
-) {
+function resolveAgencySender(identity, fallbackEmail = "info@fenixsites.co.za", fallbackName = "Fenix Sites") {
   const key = String(identity || "info")
     .trim()
     .toLowerCase();
-  if (key === "themba" || key === AGENCY_SENDERS.themba.email) {
-    return AGENCY_SENDERS.themba;
-  }
-  if (key === "info" || key === AGENCY_SENDERS.info.email) {
-    return AGENCY_SENDERS.info;
-  }
+  if (key === "themba" || key === AGENCY_SENDERS.themba.email) return AGENCY_SENDERS.themba;
+  if (key === "info" || key === AGENCY_SENDERS.info.email) return AGENCY_SENDERS.info;
   return {
-    id: "info" as const,
+    id: "info",
     email: fallbackEmail,
     fromName: fallbackName,
     signOff: fallbackName,
@@ -83,18 +57,11 @@ export function resolveAgencySender(
   };
 }
 
-/** Branded transactional HTML — logo, named sender, matching plain-text twin. */
-export function buildAgencyEmailHtml(opts: {
-  recipientName?: string;
-  subject: string;
-  body: string;
-  sender: ReturnType<typeof resolveAgencySender>;
-}) {
-  const greeting = opts.recipientName
-    ? `<p style="margin:0 0 16px;line-height:1.65;color:#1f1b16;font-size:15px;">Hi ${escapeHtml(opts.recipientName)},</p>`
+function buildAgencyEmailHtml({ recipientName, subject, body, sender }) {
+  const greeting = recipientName
+    ? `<p style="margin:0 0 16px;line-height:1.65;color:#1f1b16;font-size:15px;">Hi ${escapeHtml(recipientName)},</p>`
     : "";
-  const content = paragraphsToHtml(opts.body);
-  const sender = opts.sender;
+  const content = paragraphsToHtml(body);
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -103,11 +70,11 @@ export function buildAgencyEmailHtml(opts: {
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="color-scheme" content="light" />
   <meta name="supported-color-schemes" content="light" />
-  <title>${escapeHtml(opts.subject)}</title>
+  <title>${escapeHtml(subject)}</title>
 </head>
 <body style="margin:0;padding:0;background:#0b0b0a;font-family:Arial,Helvetica,sans-serif;">
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">
-    ${escapeHtml(opts.subject)} — ${escapeHtml(sender.fromName)} at Fenix Sites
+    ${escapeHtml(subject)} — ${escapeHtml(sender.fromName)} at Fenix Sites
   </div>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0b0b0a;padding:28px 12px;">
     <tr>
@@ -165,21 +132,17 @@ export function buildAgencyEmailHtml(opts: {
 </html>`;
 }
 
-function buildAgencyEmailText(opts: {
-  recipientName?: string;
-  body: string;
-  sender: ReturnType<typeof resolveAgencySender>;
-}) {
+function buildAgencyEmailText({ recipientName, body, sender }) {
   return [
-    opts.recipientName ? `Hi ${opts.recipientName},` : null,
+    recipientName ? `Hi ${recipientName},` : null,
     "",
-    opts.body,
+    body,
     "",
     "Kind regards,",
-    opts.sender.signOff,
-    opts.sender.title,
+    sender.signOff,
+    sender.title,
     "",
-    `Fenix Sites · ${opts.sender.email} · ${PHONE}`,
+    `Fenix Sites · ${sender.email} · ${PHONE}`,
     "Hout Bay, Cape Town, South Africa",
     SITE_URL,
   ]
@@ -187,21 +150,10 @@ function buildAgencyEmailText(opts: {
     .join("\n");
 }
 
-export async function handleAgencyEmailSend(
-  authHeader: string | undefined,
-  input: AgencyEmailInput,
-  env: {
-    supabaseUrl?: string;
-    serviceKey?: string;
-    anonKey?: string;
-    resendApiKey?: string;
-    fromEmail?: string;
-    fromName?: string;
-  }
-): Promise<AgencyEmailResult> {
-  const { supabaseUrl, serviceKey, anonKey, resendApiKey } = env;
+async function handleAgencyEmailSend(authHeader, input, env) {
+  const { supabaseUrl, anonKey, resendApiKey } = env;
 
-  if (!supabaseUrl || !serviceKey || !anonKey) {
+  if (!supabaseUrl || !anonKey) {
     return { status: 500, body: { error: "Server configuration missing" } };
   }
   if (!resendApiKey) {
@@ -213,12 +165,14 @@ export async function handleAgencyEmailSend(
       },
     };
   }
-  if (!authHeader?.startsWith("Bearer ")) {
+  if (!authHeader || !String(authHeader).startsWith("Bearer ")) {
     return { status: 401, body: { error: "Unauthorized" } };
   }
 
-  const token = authHeader.slice(7);
-  const userClient = createClient(supabaseUrl, anonKey);
+  const token = String(authHeader).slice(7);
+  const userClient = createClient(supabaseUrl, anonKey, {
+    global: { headers: { Authorization: `Bearer ${token}` } },
+  });
   const {
     data: { user },
     error: authError,
@@ -227,8 +181,7 @@ export async function handleAgencyEmailSend(
     return { status: 401, body: { error: "Invalid session" } };
   }
 
-  const adminClient = createClient(supabaseUrl, serviceKey);
-  const { data: profile } = await adminClient
+  const { data: profile } = await userClient
     .from("profiles")
     .select("role, full_name, email")
     .eq("id", user.id)
@@ -238,14 +191,14 @@ export async function handleAgencyEmailSend(
     return { status: 403, body: { error: "Not allowed to send client email" } };
   }
 
-  const to = String(input.to || "")
+  const to = String((input && input.to) || "")
     .trim()
     .toLowerCase();
-  const subject = String(input.subject || "").trim();
-  const body = String(input.body || "").trim();
-  const toName = String(input.toName || "").trim() || undefined;
+  const subject = String((input && input.subject) || "").trim();
+  const body = String((input && input.body) || "").trim();
+  const toName = String((input && input.toName) || "").trim() || undefined;
   const sender = resolveAgencySender(
-    input.fromIdentity,
+    input && input.fromIdentity,
     env.fromEmail || AGENCY_SENDERS.info.email,
     env.fromName || AGENCY_SENDERS.info.fromName
   );
@@ -262,7 +215,7 @@ export async function handleAgencyEmailSend(
 
   const html = buildAgencyEmailHtml({ recipientName: toName, subject, body, sender });
   const text = buildAgencyEmailText({ recipientName: toName, body, sender });
-  const replyTo = (input.replyTo || sender.email).trim();
+  const replyTo = String((input && input.replyTo) || sender.email).trim();
 
   const resend = new Resend(resendApiKey);
   const { data, error } = await resend.emails.send({
@@ -283,18 +236,22 @@ export async function handleAgencyEmailSend(
     return { status: 502, body: { error: error.message || "Failed to send email" } };
   }
 
-  const messageId = data?.id ?? null;
-  await adminClient.from("outbound_emails").insert({
+  const messageId = (data && data.id) || null;
+  const { error: logError } = await userClient.from("outbound_emails").insert({
     to_email: to,
-    to_name: toName ?? null,
+    to_name: toName || null,
     subject,
     body,
     provider_message_id: messageId,
     sent_by: user.id,
-    client_id: input.clientId || null,
-    inquiry_id: input.inquiryId || null,
+    client_id: (input && input.clientId) || null,
+    inquiry_id: (input && input.inquiryId) || null,
     status: "sent",
   });
+
+  if (logError) {
+    console.error("outbound_emails insert failed:", logError.message);
+  }
 
   return {
     status: 200,
@@ -307,3 +264,10 @@ export async function handleAgencyEmailSend(
     },
   };
 }
+
+module.exports = {
+  AGENCY_SENDERS,
+  resolveAgencySender,
+  buildAgencyEmailHtml,
+  handleAgencyEmailSend,
+};
