@@ -18,6 +18,7 @@ export type SendEmailPayload = {
   toName?: string;
   subject: string;
   body: string;
+  fromIdentity?: "info" | "themba";
   clientId?: string | null;
   inquiryId?: string | null;
 };

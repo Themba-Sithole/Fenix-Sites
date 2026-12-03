@@ -56,10 +56,18 @@ export function AdminEmailPage() {
   const [toName, setToName] = useState(params.get("name") ?? "");
   const [subject, setSubject] = useState(params.get("subject") ?? "");
   const [body, setBody] = useState(params.get("body") ?? "");
+  const [fromIdentity, setFromIdentity] = useState<"info" | "themba">(
+    params.get("from") === "themba" ? "themba" : "info"
+  );
   const [clientId, setClientId] = useState<string>("");
   const [inquiryId] = useState(params.get("inquiry") ?? "");
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
   const [statusMsg, setStatusMsg] = useState("");
+
+  const fromLabel =
+    fromIdentity === "themba"
+      ? "Themba Sithole <themba@fenixsites.co.za>"
+      : `Fenix Sites <${brand.email}>`;
 
   const clientsWithEmail = useMemo(
     () => clients.filter((c) => Boolean(c.email)),
@@ -91,11 +99,12 @@ export function AdminEmailPage() {
         toName: toName || undefined,
         subject,
         body,
+        fromIdentity,
         clientId: clientId || null,
         inquiryId: inquiryId || null,
       });
       setStatus("success");
-      setStatusMsg(`Sent to ${to} from ${brand.email}`);
+      setStatusMsg(`Sent to ${to} from ${fromLabel}`);
       setBody("");
       setSubject("");
     } catch (err) {
@@ -112,8 +121,9 @@ export function AdminEmailPage() {
         title="Client email"
         description={
           <>
-            Send from <span className="text-[#f6c34f]">{brand.email}</span> with authenticated
-            domain branding. Replies go to the same address.
+            Send as <span className="text-[#f6c34f]">Fenix Sites</span> or{" "}
+            <span className="text-[#f6c34f]">Themba Sithole</span> with logo branding. Domain is
+            authenticated via Resend (SPF/DKIM/DMARC).
           </>
         }
       />
@@ -121,9 +131,28 @@ export function AdminEmailPage() {
       <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
         <form onSubmit={submit} className={`${adminCardClass} p-5 space-y-4`}>
           <div className="rounded-md border border-[rgba(212,160,23,0.2)] bg-[rgba(212,160,23,0.06)] p-3 text-sm text-gray-300">
-            Deliverability: emails send via Resend with SPF/DKIM once{" "}
-            <code className="text-amber-100">fenixsites.co.za</code> is verified. Avoid spammy
-            subject lines and keep messages personal.
+            Sends as a branded HTML email with the Fenix logo, your chosen From name, and a matching
+            plain-text version. Keep subjects clear and personal — that helps inbox placement.
+          </div>
+
+          <div>
+            <Label className="text-gray-300">Send as *</Label>
+            <Select
+              value={fromIdentity}
+              onValueChange={(value) => setFromIdentity(value as "info" | "themba")}
+            >
+              <SelectTrigger className={`mt-1 ${adminFieldClass}`}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="info">Fenix Sites · info@fenixsites.co.za</SelectItem>
+                <SelectItem value="themba">Themba Sithole · themba@fenixsites.co.za</SelectItem>
+              </SelectContent>
+            </Select>
+            <p className="mt-2 text-xs text-gray-500">
+              Recipients see <span className="text-amber-100">{fromLabel}</span>. Replies return to the
+              same address.
+            </p>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -203,8 +232,7 @@ export function AdminEmailPage() {
               placeholder="Write a clear, personal message…"
             />
             <p className="mt-2 text-xs text-gray-500">
-              Sent as a branded Fenix Sites email with a matching plain-text version. Signature is
-              added automatically.
+              Logo header and signature are added automatically for {fromLabel}.
             </p>
           </div>
 

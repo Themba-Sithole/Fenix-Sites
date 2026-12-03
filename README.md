@@ -64,10 +64,11 @@ Each enquiry is sent independently to Supabase (`inquiries`) and Formspree. Succ
 
 **Send (admin):** Resend transactional API from `/admin/email`.
 
-1. Resend → Domains → add `fenixsites.co.za` → publish SPF/DKIM records in Cloudflare DNS.
-2. Set `RESEND_API_KEY` on Vercel (`AGENCY_FROM_EMAIL=info@fenixsites.co.za`).
+1. Resend → Domains → verify `fenixsites.co.za` (SPF via `send.` + DKIM + DMARC).
+2. Set `RESEND_API_KEY` on Vercel (`AGENCY_FROM_EMAIL=info@fenixsites.co.za`, `AGENCY_FROM_NAME=Fenix Sites`).
 3. Run migration `supabase/migrations/005_outbound_emails.sql`.
-4. Send from Admin → Email as `Fenix Sites <info@fenixsites.co.za>`.
+4. Send from Admin → Email as `Fenix Sites <info@…>` or `Themba Sithole <themba@…>` — branded HTML with logo.
+5. Keep click/open tracking off for client mail; warm the domain with personal low-volume sends.
 
 ## Public portfolio
 
