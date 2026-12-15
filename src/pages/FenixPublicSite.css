@@ -894,10 +894,10 @@ fieldset legend span { float: right; margin-left: 25px; color: #66645f; text-tra
 @media(max-width:768px) {
   .fenix-public .site-header{height:72px;}
   .fenix-public .hero {
-    min-height:100svh;
+    min-height:auto;
     height:auto;
-    padding:92px 20px 28px;
-    overflow:visible;
+    padding:88px 20px 22px;
+    overflow:hidden;
     justify-content:flex-start;
     gap:0;
   }
@@ -907,8 +907,9 @@ fieldset legend span { float: right; margin-left: 25px; color: #66645f; text-tra
     display:flex;
     flex-direction:column-reverse;
     align-items:stretch;
-    gap:24px;
-    flex:1 1 auto;
+    justify-content:flex-end;
+    gap:18px;
+    flex:none;
   }
   .fenix-public .hero-copy {
     position:relative;
@@ -929,14 +930,17 @@ fieldset legend span { float: right; margin-left: 25px; color: #66645f; text-tra
     z-index:1;
     inset:auto;
     min-height:0;
-    height:clamp(260px,52vw,360px);
-    overflow:visible;
+    height:auto;
+    overflow:hidden;
   }
-  .fenix-public .phoenix-orbit {inset:0 18% 22%;max-width:300px;max-height:72%;}
-  .fenix-public .phoenix-orbit--inner {inset:8% 26% 28%;}
-  .fenix-public .phoenix-sigil{width:min(100%,280px);margin-bottom:28px;}
-  .fenix-public .phoenix-stage-caption{display:none;}
-  .fenix-public .phoenix-stage-grid {inset:10% 6% 22%;}
+  .fenix-public .phoenix-orbit,
+  .fenix-public .phoenix-stage-grid,
+  .fenix-public .phoenix-stage-caption {display:none;}
+  .fenix-public .phoenix-sigil{
+    width:clamp(148px,42vw,190px);
+    margin:0;
+    animation:none;
+  }
   .fenix-public .hero-copy>p{
     margin-top:16px;
     font-size:13px;
@@ -959,14 +963,9 @@ fieldset legend span { float: right; margin-left: 25px; color: #66645f; text-tra
 @media(max-width:380px) {
   .fenix-public .hero-copy h1{font-size:48px;}
   .fenix-public .hero-copy .hero-actions{display:grid;grid-template-columns:1fr;}
-  .fenix-public .hero-sculpture{height:240px;}
-  .fenix-public .phoenix-stage-caption{display:none;}
 }
 @media(prefers-reduced-motion:reduce){
   .fenix-public .phoenix-orbit,.fenix-public .phoenix-sigil,.fenix-public .hero-signal,.fenix-public .hero-copy {animation:none;}
-}
-@media(max-width:768px) {
-  .fenix-public .phoenix-sigil{width:min(100%,clamp(210px,40vw,315px));}
 }
 .fenix-public .project-image img[hidden]{display:none;}
 .fenix-public #capabilities {scroll-margin-top:82px;}
