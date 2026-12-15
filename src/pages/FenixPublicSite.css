@@ -960,9 +960,16 @@ fieldset legend span { float: right; margin-left: 25px; color: #66645f; text-tra
   .fenix-public .project-open{font-size:8px;padding:10px;}
   .fenix-public .contact-form{padding:22px;}
 }
-@media(max-width:380px) {
-  .fenix-public .hero-copy h1{font-size:48px;}
-  .fenix-public .hero-copy .hero-actions{display:grid;grid-template-columns:1fr;}
+@media(max-width:480px) {
+  .fenix-public .hero {padding:76px 16px 18px;}
+  .fenix-public .hero-layout {gap:12px;}
+  .fenix-public .hero-copy {padding:0 0 8px;}
+  .fenix-public .hero-copy h1 {font-size:clamp(44px,12vw,52px);}
+  .fenix-public .hero-copy h1 span:last-child {margin-top:6px;}
+  .fenix-public .hero-eyebrow {margin-bottom:10px;}
+  .fenix-public .hero-copy>p {margin-top:12px;}
+  .fenix-public .hero-copy .hero-actions {display:grid;grid-template-columns:1fr;margin-top:14px;gap:8px;}
+  .fenix-public .hero-copy .button {min-height:46px;}
 }
 @media(prefers-reduced-motion:reduce){
   .fenix-public .phoenix-orbit,.fenix-public .phoenix-sigil,.fenix-public .hero-signal,.fenix-public .hero-copy {animation:none;}

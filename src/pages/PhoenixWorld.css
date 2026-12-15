@@ -137,10 +137,13 @@
     transform:translateX(-50%);
   }
 }
-@media(max-width:380px) {
-  .world-services { gap:5px; padding:8px 0 2px; }
-  .world-services .world-panel { min-height:40px; padding:0 6px; }
-  .world-label {font-size:8.5px; gap:4px;}
+@media(max-width:480px) {
+  .fenix-public .hero-sculpture:has(.world-services) .phoenix-sigil {width:clamp(132px,38vw,156px);}
+  .phoenix-world {height:clamp(136px,40vw,156px);}
+  .world-globe {width:clamp(84px,24vw,108px);top:8px;}
+  .world-services { gap:4px; width:100%; max-width:100%; padding:6px 0 0; }
+  .world-services .world-panel { min-height:40px; padding:0 6px; pointer-events:auto; }
+  .world-label {font-size:8px; gap:3px;}
   .world-label b {font-size:10px;}
 }
 @media(prefers-reduced-motion:reduce) {
