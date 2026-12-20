@@ -42,13 +42,13 @@ export function PhoenixChat({ open, onOpen, onClose, collapsedPhoenix, hidden }:
   }
   if (hidden) return null
   return <>
-    {!open && <button type="button" className={'fenix-chat-launcher' + (collapsedPhoenix ? ' has-phoenix' : '')} onClick={onOpen} aria-label="Chat with Fenix"><img src="/fenix-icon.png" alt="" /><span>Ask Fenix</span><i /></button>}
-    {open && <section className="fenix-chat-panel" role="dialog" aria-label="Fenix assistant">
+    {!open && <button type="button" className={'fenix-chat-launcher' + (collapsedPhoenix ? ' has-phoenix' : '')} onClick={onOpen} aria-label="Ask Fenix"><img src="/fenix-icon.png" alt="" /><span>Ask Fenix</span><i /></button>}
+    {open && <section className="fenix-chat-panel" role="dialog" aria-modal="true" aria-label="Fenix assistant">
       <header><img src="/fenix-icon.png" alt="" /><div><strong>Fenix assistant</strong><small>{mode === 'ai' ? 'AI-powered assistant' : 'Service guide'}</small></div><button type="button" onClick={onClose} aria-label="Close chat">×</button></header>
       <div className="fenix-chat-messages" ref={scroll} role="log" aria-live="polite">{messages.map((message, i) => <div key={i} className={'fenix-chat-message '+message.role}>{message.text}</div>)}{busy && <div className="fenix-chat-message assistant">Thinking…</div>}</div>
       <div className="fenix-chat-suggestions">{suggestions.map(s => <button type="button" key={s} disabled={busy} onClick={() => void send(s)}>{s}</button>)}</div>
       <form onSubmit={event => { event.preventDefault(); void send(question) }}><input ref={input} value={question} onChange={event => setQuestion(event.target.value)} maxLength={600} placeholder="Ask about our services…" aria-label="Your question" /><button type="submit" disabled={busy || !question.trim()} aria-label="Send question">↗</button></form>
-      <footer>Questions may be processed by Groq AI. Do not share sensitive information. <Link to="/contact" onClick={onClose}>Talk to our team →</Link></footer>
+      <footer>Questions may be processed by Groq AI. Do not share sensitive information. <Link to="/contact" onClick={onClose}>Talk to our team</Link></footer>
     </section>}
   </>
 }

@@ -1,0 +1,532 @@
+/* Skills-led public-site layer: readable type, contrast, keyboard use, quieter chrome. */
+
+.fenix-public {
+  --muted: #c9c3b6;
+  --line: #3a3832;
+  font-family: 'Manrope', sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.fenix-public .skip-link {
+  position: absolute;
+  left: 16px;
+  top: 12px;
+  z-index: 200;
+  padding: 10px 14px;
+  background: #f5f1e8;
+  color: #171108;
+  font: 600 14px/1.2 'Manrope', sans-serif;
+  transform: translateY(-160%);
+}
+.fenix-public .skip-link:focus {
+  transform: none;
+  top: 90px;
+  outline: 2px solid #e8b45d;
+  outline-offset: 3px;
+}
+
+.fenix-public #main:focus {
+  outline: none;
+}
+
+html {
+  scroll-padding-top: 96px;
+  scroll-padding-bottom: 96px;
+}
+
+.fenix-public :focus-visible {
+  outline: 2px solid #f1c67c;
+  outline-offset: 3px;
+}
+
+.fenix-public .site-header {
+  height: 82px;
+}
+
+.fenix-public .desktop-nav a {
+  font-size: 14px;
+  letter-spacing: 0.01em;
+  color: #ddd8cc;
+}
+
+.fenix-public .header-cta,
+.fenix-public .button,
+.fenix-public .arrow-link,
+.fenix-public .submit-button,
+.fenix-public .filter-bar button,
+.fenix-public .project-open,
+.fenix-public .project-meta > a,
+.fenix-public .modal-close {
+  text-transform: none;
+  letter-spacing: 0.01em;
+}
+
+.fenix-public .header-cta {
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.fenix-public .button {
+  min-height: 48px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.fenix-public .arrow-link {
+  font-size: 15px;
+  min-height: 44px;
+}
+
+.fenix-public .eyebrow,
+.fenix-public .capability-index,
+.fenix-public .hero-eyebrow,
+.fenix-public .hero-coordinate,
+.fenix-public .hero-foot,
+.fenix-public .phoenix-stage-caption,
+.fenix-public .project-meta p,
+.fenix-public .footer-label,
+.fenix-public .mobile-menu-number,
+.fenix-public .seo-crumbs {
+  text-transform: none;
+  letter-spacing: 0.02em;
+  font-size: 13px;
+  font-weight: 600;
+  color: #d7c49a;
+}
+
+.fenix-public .hero-copy > p,
+.fenix-public .section-heading > p,
+.fenix-public .page-intro > p:last-child,
+.fenix-public .home-capability p,
+.fenix-public .about-story-copy p,
+.fenix-public .service-row > div:last-child > p,
+.fenix-public .service-feature-copy > p:not(.eyebrow),
+.fenix-public .contact-intro > p:not(.eyebrow),
+.fenix-public .footer-top p {
+  font-size: 16px;
+  line-height: 1.7;
+  color: #d2cdc3;
+  max-width: 62ch;
+}
+
+.fenix-public .home-capability.home-capability--digital > p {
+  color: #2f2a24;
+  font-size: 16px;
+}
+.fenix-public .home-capability--digital .capability-index {
+  color: #6a4a16;
+}
+.fenix-public .home-capability--digital .arrow-link {
+  color: #17130c;
+}
+
+.fenix-public .project-meta p,
+.fenix-public .work-preview .project-meta p,
+.fenix-public .project-meta > a,
+.fenix-public .work-preview .project-meta > a,
+.fenix-public .case-study-link,
+.fenix-public .work-preview .case-study-link,
+.fenix-public .modal-story span,
+.fenix-public .marketing-art span,
+.fenix-public .modal-close {
+  color: #d2cdc3;
+  font-size: 14px;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+.fenix-public .project-open {
+  opacity: 1;
+  transform: none;
+  font-size: 13px;
+  min-height: 40px;
+}
+
+.fenix-public .filter-bar button {
+  min-height: 44px;
+  font-size: 14px;
+  color: #ddd8cc;
+}
+
+.fenix-public .filter-count {
+  margin-left: 8px;
+  font-size: 12px;
+  color: inherit;
+}
+
+.fenix-public .field > span,
+.fenix-public fieldset legend {
+  font-size: 14px;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: #efe8d8;
+}
+.fenix-public fieldset legend span {
+  color: #d2cdc3;
+  font-size: 14px;
+}
+
+.fenix-public .field input,
+.fenix-public .field textarea {
+  font-family: 'Manrope', sans-serif;
+  font-size: 16px;
+}
+
+.fenix-public .field input:focus,
+.fenix-public .field textarea:focus {
+  outline: 2px solid #f1c67c;
+  outline-offset: 4px;
+  border-color: #e8b45d;
+}
+
+.fenix-public .field input::placeholder,
+.fenix-public .field textarea::placeholder {
+  color: #9a9488;
+}
+
+.fenix-public .field-error {
+  font-size: 14px;
+  color: #ffb4a4;
+}
+
+.fenix-public .form-error-summary {
+  margin-bottom: 28px;
+  padding: 16px 18px;
+  border: 1px solid #ffb4a4;
+  background: #2a1612;
+  color: #ffe8e1;
+}
+.fenix-public .form-error-summary h2 {
+  margin: 0 0 10px;
+  font: 600 18px/1.3 'Space Grotesk', sans-serif;
+}
+.fenix-public .form-error-summary ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.fenix-public .form-error-summary a {
+  color: #ffd2c8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.fenix-public .service-selector input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: auto;
+}
+.fenix-public .service-selector label {
+  min-height: 44px;
+  font-size: 14px;
+  position: relative;
+}
+.fenix-public .service-selector label:focus-within {
+  outline: 2px solid #f1c67c;
+  outline-offset: 3px;
+}
+
+.fenix-public .submit-button {
+  font-size: 16px;
+  min-height: 56px;
+}
+
+.fenix-public .footer-grid > div {
+  font-size: 15px;
+  color: #d2cdc3;
+}
+.fenix-public .footer-bottom {
+  font-size: 13px;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: #c9c3b6;
+}
+.fenix-public .footer {
+  padding-bottom: 96px;
+}
+.fenix-public .not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+.fenix-public .contact-banner .eyebrow {
+  color: #3a220c;
+  font-size: 15px;
+}
+.fenix-public .page-intro {
+  min-height: 0;
+  padding-top: 72px;
+  padding-bottom: 48px;
+}
+.fenix-public .modal-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 12px 0;
+  background: #11110f;
+}
+.fenix-public .modal-close {
+  position: static;
+  right: auto;
+  top: auto;
+}
+.fenix-public .modal-image {
+  height: auto;
+  background: #0b0c0d;
+}
+.fenix-public .modal-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(52vh, 560px);
+  object-fit: contain;
+  object-position: top center;
+  background: #0b0c0d;
+}
+.fenix-public .contact-page {
+  padding-bottom: 108px;
+}
+.fenix-public .field input,
+.fenix-public .field textarea,
+.fenix-public .submit-button,
+.fenix-public .service-selector label {
+  scroll-margin-bottom: 96px;
+  scroll-margin-top: 96px;
+}
+.fenix-public .modal-story p {
+  font-size: 15px;
+  line-height: 1.65;
+  color: #d2cdc3;
+}
+.fenix-public .project-branded-preview > span,
+.fenix-public .project-branded-preview small {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+.fenix-public .not-found-page {
+  padding-top: 120px;
+}
+
+.fenix-public .home-capability--marketing .capability-index,
+.fenix-public .home-capability--marketing p {
+  color: #e6d3a8;
+}
+
+.fenix-public .contact-banner a {
+  width: 100%;
+  margin-top: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 500 clamp(48px, 8vw, 120px)/1 'Space Grotesk', sans-serif;
+  letter-spacing: -0.06em;
+  border-bottom: 3px solid #48371f6b;
+  text-align: left;
+  color: inherit;
+}
+.fenix-public .contact-banner a:hover svg {
+  transform: translateX(10px);
+}
+
+.fenix-public .menu-button {
+  width: 44px;
+  height: 44px;
+}
+
+.fenix-public .mobile-menu nav button {
+  min-height: 52px;
+}
+.fenix-public .mobile-menu-contact {
+  font-size: 15px;
+}
+
+.fenix-public .service-row li,
+.fenix-public .service-feature-copy li {
+  font-size: 15px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.fenix-chat-launcher,
+.fenix-chat-suggestions button,
+.fenix-chat-panel form button {
+  min-height: 44px;
+}
+.fenix-chat-suggestions button {
+  font-size: 13px;
+  padding: 8px 12px;
+}
+
+@media (max-width: 900px) {
+  .fenix-public .site-header {
+    height: 72px;
+  }
+}
+
+@media (max-width: 768px) {
+  .fenix-public .modal-image img {
+    max-height: 42vh;
+  }
+  .fenix-public .hero {
+    padding-top: 88px;
+  }
+  .fenix-public .hero-copy > p,
+  .fenix-public .hero-copy .button {
+    font-size: 15px;
+  }
+  .fenix-public .hero-coordinate,
+  .fenix-public .hero-foot,
+  .fenix-public .hero-eyebrow {
+    font-size: 12px;
+  }
+  .fenix-public .filter-bar {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+}
+
+.fenix-public .hero-sculpture--still {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  overflow: visible;
+  background: radial-gradient(ellipse at 50% 42%, #e8b45d24 0%, transparent 64%);
+}
+.fenix-public .hero-sculpture.hero-sculpture--still img.hero-phoenix {
+  display: block;
+  width: min(100%, 500px);
+  height: auto;
+  max-height: none;
+  aspect-ratio: 524 / 328;
+  object-fit: contain;
+  object-position: center;
+  mix-blend-mode: normal;
+  filter: none;
+}
+.fenix-public .hero-services {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.fenix-public .hero-services a {
+  min-height: 44px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #c0aa7b68;
+  border-radius: 4px;
+  color: #f3e6c8;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+}
+.fenix-public .hero-services a:hover,
+.fenix-public .hero-services a:focus-visible {
+  border-color: #e8b45d;
+  color: #fff6e4;
+}
+
+@media (max-width: 768px) {
+  .fenix-public .hero-sculpture--still {
+    gap: 12px;
+    padding: 4px 0 0;
+  }
+  .fenix-public .hero-sculpture.hero-sculpture--still img.hero-phoenix {
+    width: min(100%, 280px);
+    max-height: none;
+  }
+}
+
+@media (min-width: 481px) and (max-width: 768px) {
+  .fenix-public .hero-sculpture.hero-sculpture--still img.hero-phoenix {
+    width: min(100%, 360px);
+    max-height: none;
+  }
+  .fenix-public .hero-services a {
+    min-height: 44px;
+    font-size: 13px;
+    padding: 0 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .fenix-public .hero {
+    padding-bottom: 78px;
+  }
+  .fenix-public .hero-sculpture--still {
+    gap: 10px;
+  }
+  .fenix-public .hero-sculpture.hero-sculpture--still img.hero-phoenix {
+    width: min(100%, 260px);
+    max-height: none;
+  }
+  .fenix-public .hero-services {
+    gap: 6px;
+  }
+  .fenix-public .hero-services a {
+    padding: 0 10px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 480px) and (max-height: 780px) {
+  .fenix-public .hero-sculpture.hero-sculpture--still img.hero-phoenix {
+    width: min(100%, 240px);
+    max-height: none;
+  }
+  .fenix-public .hero-copy .button {
+    width: calc(100% - 68px);
+    justify-content: center;
+    white-space: nowrap;
+  }
+  .fenix-chat-launcher {
+    width: 52px;
+    height: 52px;
+    padding: 6px;
+    justify-content: center;
+  }
+  .fenix-chat-launcher span,
+  .fenix-chat-launcher i {
+    display: none;
+  }
+  .fenix-chat-launcher img {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@media (max-width: 480px) and (max-height: 700px) {
+  .fenix-public .hero-sculpture.hero-sculpture--still img.hero-phoenix {
+    width: min(100%, 200px);
+    max-height: none;
+  }
+  .fenix-public .hero-layout {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 480px) and (max-height: 650px) {
+  .fenix-public .hero-sculpture.hero-sculpture--still img.hero-phoenix {
+    width: min(100%, 168px);
+    max-height: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fenix-public .contact-banner a:hover svg,
+  .fenix-public .arrow-link:hover svg {
+    transform: none;
+  }
+}
