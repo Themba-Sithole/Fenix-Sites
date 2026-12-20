@@ -120,9 +120,9 @@ h1 em, h2 em { color: var(--orange-soft); font-style: normal; font-weight: 400; 
 
 .contact-banner { padding: 130px 36px 100px; background: var(--ember); color: #100b08; }
 .contact-banner .eyebrow { color: #3c1408; }
-.contact-banner button { width: 100%; margin-top: 24px; display: flex; align-items: center; justify-content: space-between; font: 500 clamp(64px,10vw,160px)/1 'Space Grotesk'; letter-spacing: -.075em; border-bottom: 3px solid #4a170a; text-align: left; }
+.contact-banner button, .contact-banner a { width: 100%; margin-top: 24px; display: flex; align-items: center; justify-content: space-between; font: 500 clamp(64px,10vw,160px)/1 'Space Grotesk'; letter-spacing: -.075em; border-bottom: 3px solid #4a170a; text-align: left; }
 .contact-banner svg { width: clamp(54px,8vw,120px); stroke-width: 1; }
-.contact-banner button:hover svg { transform: translateX(10px); }
+.contact-banner button:hover svg, .contact-banner a:hover svg { transform: translateX(10px); }
 
 .page { padding-top: 86px; }
 .page-intro { min-height: 680px; padding-top: 130px; padding-bottom: 100px; display: flex; flex-direction: column; justify-content: center; }

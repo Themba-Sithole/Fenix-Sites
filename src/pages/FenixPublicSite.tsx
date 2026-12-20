@@ -4,127 +4,20 @@ import { applySeo, getServicePage, servicePages, type SeoPath, type ServiceConte
 import { submitInquiry } from '../hooks/useInquiries'
 import { deliverContact } from '../lib/deliverContact'
 import { brand, mailto, telHref } from '../lib/brand'
-import { PrivacyPage, TermsPage } from './LegalPages'
+import { featuredPortfolioNames, portfolioProjects, portfolioScreenshot, type PortfolioFilter, type PortfolioProject } from '../lib/portfolio'
+import { NotFoundPage, PrivacyPage, TermsPage } from './LegalPages'
 import { PhoenixWorld } from './PhoenixWorld'
 import { PhoenixCompanion } from './PhoenixCompanion'
 import { PhoenixChat } from './PhoenixChat'
 import './FenixPublicSite.css'
+import './FenixPublicSite.a11y.css'
 
 type View = 'home' | 'work' | 'services' | 'about' | 'contact'
-type Filter = 'All Work' | 'Websites' | 'E-commerce' | 'Web Apps'
+type Filter = PortfolioFilter
+type Project = PortfolioProject
 
-type Project = {
-  name: string
-  category: string
-  filter: Exclude<Filter, 'All Work'>
-  url: string
-  description: string
-  tone: string
-  action?: string
-}
-
-const projects: Project[] = [
-  {
-    name: 'NewTech Global',
-    category: 'Security & technology installation',
-    filter: 'Websites',
-    url: 'https://newtechglobalinstallations.co.za/',
-    description: 'A service-led website for integrated security, networking and technology installations.',
-    tone: '#93d8ff',
-  },
-  {
-    name: 'Nexora',
-    category: 'Construction website',
-    filter: 'Websites',
-    url: 'https://nexora-sable-two.vercel.app/',
-    description: 'A confident digital presence built around construction capability and project delivery.',
-    tone: '#d9a649',
-  },
-  {
-    name: 'ChikwamaPay',
-    category: 'Fintech website',
-    filter: 'Websites',
-    url: 'https://www.chikwamapay.com/',
-    description: 'A clear product experience for a financial technology brand making payments more accessible.',
-    tone: '#66e1b6',
-  },
-  {
-    name: 'Prime Ledger Accounting',
-    category: 'Professional services website',
-    filter: 'Websites',
-    url: 'https://prime-ledger-accounting.vercel.app/',
-    description: 'A polished professional-services site that makes accounting support simple to navigate.',
-    tone: '#aabdf6',
-  },
-  {
-    name: 'D-S Panel Shop',
-    category: 'Automotive services website',
-    filter: 'Websites',
-    url: 'https://ds-panel-shop.vercel.app/',
-    description: 'An automotive services website focused on repair expertise and straightforward enquiries.',
-    tone: '#ee5d4d',
-  },
-  {
-    name: 'Scatterlings of Africa',
-    category: 'E-commerce',
-    filter: 'E-commerce',
-    url: 'https://scatterlingsofafrica.shop/',
-    description: 'A richly branded online shop designed to let an expressive product catalogue lead.',
-    tone: '#d19e66',
-  },
-  {
-    name: 'The Standard Barber',
-    category: 'Local business website',
-    filter: 'Websites',
-    url: 'https://the-standard-barber.vercel.app/',
-    description: 'A sharp local-business website for services, atmosphere and booking intent.',
-    tone: '#e8d7b1',
-  },
-  {
-    name: 'ECG TJNC Cape Town',
-    category: 'Church & community website',
-    filter: 'Websites',
-    url: 'https://ecg-church.vercel.app/',
-    description: 'A community hub organised around events, ministries, service times and livestream access.',
-    tone: '#bc93ff',
-  },
-  {
-    name: 'Company Partners',
-    category: 'Corporate website',
-    filter: 'Websites',
-    url: 'https://company-partners-six.vercel.app/',
-    description: 'A structured corporate website that presents services and business information with clarity.',
-    tone: '#7cb9ee',
-  },
-  {
-    name: 'TapNGo Verify',
-    category: 'Software product marketing',
-    filter: 'Web Apps',
-    url: 'https://tapngoverify.vercel.app/',
-    description: 'A focused product marketing site introducing a digital verification experience.',
-    tone: '#6ee7ce',
-  },
-  {
-    name: 'HoopZone',
-    category: 'Sports web app',
-    filter: 'Web Apps',
-    url: 'https://thebasketballapp.vercel.app/',
-    description: 'A sign-in-led basketball product experience for players and the wider hoops community.',
-    tone: '#ff7d32',
-    action: 'Open App',
-  },
-  {
-    name: 'HidiJobs',
-    category: 'Website project',
-    filter: 'Websites',
-    url: 'https://hidijobs.com/',
-    description: 'A website project. Further project details are still to be confirmed.',
-    tone: '#d6d2c7',
-  },
-]
-
-const featuredNames = ['NewTech Global', 'ChikwamaPay', 'HoopZone']
-const featureProjects = featuredNames.map((name) => projects.find((project) => project.name === name)!)
+const projects = portfolioProjects
+const featureProjects = featuredPortfolioNames.map((name) => projects.find((project) => project.name === name)!)
 const viewPath = (view: View) => view === 'home' ? '/' : view === 'work' ? '/portfolio' : '/' + view
 const filters: Filter[] = ['All Work', 'Websites', 'E-commerce', 'Web Apps']
 const serviceOptions = [
@@ -146,8 +39,12 @@ const icons = {
   ),
 }
 
-function screenshot(url: string) {
-  return `https://s.wordpress.com/mshots/v1/${encodeURIComponent(url)}?w=1400`
+function projectImage(project: Project) {
+  return portfolioScreenshot(project)
+}
+
+function projectSlug(name: string) {
+  return name.toLowerCase().replaceAll(' ', '-')
 }
 
 function Brand({ compact = false }: { compact?: boolean }) {
@@ -197,7 +94,12 @@ function Header({ current, navigate }: { current: View; navigate: (view: View, a
     if (!open) return
     const previous = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    return () => { document.body.style.overflow = previous }
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false) }
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = previous
+      document.removeEventListener('keydown', onKey)
+    }
   }, [open])
   return (
     <header className={`site-header${open ? ' is-menu-open' : ''}`}>
@@ -208,15 +110,15 @@ function Header({ current, navigate }: { current: View; navigate: (view: View, a
         ))}
       </nav>
       <Link className="header-cta" to="/contact">Start a project {icons.arrow}</Link>
-      <button className={`menu-button ${open ? 'is-open' : ''}`} onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Toggle menu">
+      <button className={`menu-button ${open ? 'is-open' : ''}`} onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? 'Close menu' : 'Open menu'}>
         <span /><span />
       </button>
       {open && (
-        <div className="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu">
-          <div className="mobile-menu-number">Menu / 05</div>
+        <div className="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu">
+          <p className="mobile-menu-number">Site menu</p>
           <nav aria-label="Mobile navigation">
-            <button onClick={() => go('home')}>Home <span>01</span></button>
-            {links.map((link, index) => <button key={link.view} onClick={() => go(link.view)}>{link.label} <span>0{index + 2}</span></button>)}
+            <button onClick={() => go('home')}>Home</button>
+            {links.map((link) => <button key={link.view} onClick={() => go(link.view)}>{link.label}</button>)}
           </nav>
           <div className="mobile-menu-contact">
             <a href={mailto}>{brand.email}</a>
@@ -230,9 +132,9 @@ function Header({ current, navigate }: { current: View; navigate: (view: View, a
 
 function ProjectCard({ project, large = false, onOpen }: { project: Project; large?: boolean; onOpen: () => void }) {
   return (
-    <article className={`project-card project-card--${project.name.toLowerCase().replaceAll(' ', '-')} ${large ? 'project-card--large' : ''}`} style={{ '--project-tone': project.tone } as CSSProperties}>
+    <article className={`project-card project-card--${projectSlug(project.name)} ${large ? 'project-card--large' : ''}`} style={{ '--project-tone': project.tone } as CSSProperties}>
       <button className="project-image" onClick={onOpen} aria-label={`View ${project.name} project details`}>
-        {project.name === 'HidiJobs' ? <div className="project-branded-preview"><span>PORTFOLIO / WEBSITE</span><strong>Hidi<span>Jobs</span></strong><small>hidijobs.com</small></div> : <img src={screenshot(project.url)} alt={`${project.name} website homepage preview`} loading={large ? 'eager' : 'lazy'} onError={event => { event.currentTarget.hidden = true }} />}
+        {project.name === 'HidiJobs' ? <div className="project-branded-preview"><span>Jobs marketplace</span><strong>Hidi<span>Jobs</span></strong><small>hidijobs.com</small></div> : <img src={projectImage(project)} alt={`${project.name} website homepage preview`} loading={large ? 'eager' : 'lazy'} onError={event => { event.currentTarget.hidden = true }} />}
         <span className="project-open">View project {icons.arrow}</span>
       </button>
       <div className="project-meta">
@@ -250,25 +152,47 @@ function ProjectCard({ project, large = false, onOpen }: { project: Project; lar
 }
 
 function ProjectModal({ project, close }: { project: Project; close: () => void }) {
+  const dialogRef = useRef<HTMLElement>(null)
   useEffect(() => {
-    const key = (event: KeyboardEvent) => event.key === 'Escape' && close()
+    const previous = document.activeElement as HTMLElement | null
+    const dialog = dialogRef.current
+    const focusable = () => [...(dialog?.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])') ?? [])]
+    dialog?.querySelector<HTMLElement>('.modal-close')?.focus()
+    const key = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') close()
+      if (event.key !== 'Tab' || !dialog) return
+      const items = focusable()
+      if (!items.length) return
+      const first = items[0]
+      const last = items[items.length - 1]
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
     document.addEventListener('keydown', key)
-    return () => document.removeEventListener('keydown', key)
+    return () => {
+      document.removeEventListener('keydown', key)
+      previous?.focus()
+    }
   }, [close])
   return (
     <div className="modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && close()}>
-      <article className="project-modal" role="dialog" aria-modal="true" aria-labelledby="project-title">
-        <button className="modal-close" onClick={close} aria-label="Close project details">Close <span>×</span></button>
+      <article className="project-modal" ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="project-title">
+        <button className="modal-close" onClick={close} aria-label="Close project details">Close <span aria-hidden="true">×</span></button>
         <div className="modal-image" style={{ '--project-tone': project.tone } as CSSProperties}>
-          {project.name === 'HidiJobs' ? <div className="project-branded-preview"><span>PORTFOLIO / WEBSITE</span><strong>Hidi<span>Jobs</span></strong><small>hidijobs.com</small></div> : <img src={screenshot(project.url)} alt={`${project.name} website preview`} />}
+          {project.name === 'HidiJobs' ? <div className="project-branded-preview"><span>Jobs marketplace</span><strong>Hidi<span>Jobs</span></strong><small>hidijobs.com</small></div> : <img src={projectImage(project)} alt={`${project.name} website preview`} />}
         </div>
         <div className="modal-copy">
           <p className="eyebrow">{project.category}</p>
           <h2 id="project-title">{project.name}</h2>
           <div className="modal-story">
-            <div><span>The brief</span><p>Give this {project.category.toLowerCase()} a clear, credible digital home that helps visitors understand the offer.</p></div>
+            <div><span>The brief</span><p>{project.brief}</p></div>
             <div><span>The experience</span><p>{project.description}</p></div>
-            <div><span>Explore</span><p>Open the public project to see the live navigation, content and responsive experience.</p></div>
+            <div><span>The outcome</span><p>{project.outcome}</p></div>
           </div>
           <ArrowLink href={project.url} external>{project.action || 'Visit live site'}</ArrowLink>
         </div>
@@ -398,8 +322,11 @@ function WorkPage({ openProject }: { openProject: (project: Project) => void }) 
         <p>Websites, online stores and digital products across technology, finance, construction, community and culture.</p>
       </section>
       <section className="work-list section-shell">
-        <div className="filter-bar" aria-label="Filter portfolio">
-          {filters.map((item) => <button key={item} className={filter === item ? 'active' : ''} onClick={() => setFilter(item)}>{item}<sup>{item === 'All Work' ? projects.length : projects.filter((p) => p.filter === item).length}</sup></button>)}
+        <div className="filter-bar" role="toolbar" aria-label="Filter portfolio">
+          {filters.map((item) => {
+            const count = item === 'All Work' ? projects.length : projects.filter((p) => p.filter === item).length
+            return <button key={item} type="button" className={filter === item ? 'active' : ''} aria-pressed={filter === item} onClick={() => setFilter(item)}>{item}<span className="filter-count">{count}</span></button>
+          })}
         </div>
         <div className="all-work-grid">
           {visible.map((project, index) => <ProjectCard project={project} large={index % 5 === 0} key={project.name} onOpen={() => openProject(project)} />)}
@@ -734,10 +661,12 @@ function AboutPage({ navigate }: { navigate: (view: View) => void }) {
 
 function ContactPage({ preselected }: { preselected: string[] }) {
   const submitting = useRef(false)
+  const summaryRef = useRef<HTMLDivElement>(null)
   const [selected, setSelected] = useState<string[]>(preselected)
   const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle')
   const [errors, setErrors] = useState<Record<string, string>>({})
   const printing = selected.includes('Printing Services')
+  const errorEntries = Object.entries(errors)
 
   const toggleService = (service: string) => {
     setSelected((current) => current.includes(service) ? current.filter((item) => item !== service) : [...current, service])
@@ -759,7 +688,10 @@ function ContactPage({ preselected }: { preselected: string[] }) {
     if (!selected.length) nextErrors.services = 'Choose at least one service.'
     if (!String(data.get('brief') || '').trim()) nextErrors.brief = 'Give us a short outline of the project.'
     setErrors(nextErrors)
-    if (Object.keys(nextErrors).length) return
+    if (Object.keys(nextErrors).length) {
+      requestAnimationFrame(() => summaryRef.current?.focus())
+      return
+    }
     submitting.current = true
     setStatus('sending')
     const printFields = [
@@ -805,25 +737,35 @@ function ContactPage({ preselected }: { preselected: string[] }) {
           </div>
         </div>
         <form className="contact-form" onSubmit={submit} noValidate>
+          {errorEntries.length > 0 && (
+            <div className="form-error-summary" ref={summaryRef} role="alert" tabIndex={-1} aria-labelledby="form-error-title">
+              <h2 id="form-error-title">Check these details before sending</h2>
+              <ul>
+                {errorEntries.map(([field, message]) => (
+                  <li key={field}><a href={`#field-${field}`}>{message}</a></li>
+                ))}
+              </ul>
+            </div>
+          )}
           <div className="field-grid">
-            <Field label="Your name" name="name" required error={errors.name} placeholder="Name" />
-            <Field label="Email address" name="email" type="email" required error={errors.email} placeholder="you@business.com" />
+            <Field label="Your name" name="name" required error={errors.name} placeholder="Name" autoComplete="name" />
+            <Field label="Email address" name="email" type="email" required error={errors.email} placeholder="you@business.com" autoComplete="email" />
           </div>
           <div className="field-grid">
-            <Field label="Phone number (optional)" name="phone" type="tel" error={errors.phone} placeholder="+27 82 123 4567" />
-            <Field label="Business name" name="business" placeholder="Company or brand" />
+            <Field label="Phone number (optional)" name="phone" type="tel" error={errors.phone} placeholder="+27 82 123 4567" autoComplete="tel" />
+            <Field label="Business name" name="business" placeholder="Company or brand" autoComplete="organization" />
           </div>
-          <fieldset className={errors.services ? 'has-error' : ''}>
+          <fieldset className={errors.services ? 'has-error' : ''} id="field-services">
             <legend>What can we help with? <span>Select all that apply</span></legend>
             <div className="service-selector">
               {serviceOptions.map((service) => (
                 <label key={service} className={selected.includes(service) ? 'selected' : ''}>
                   <input type="checkbox" checked={selected.includes(service)} onChange={() => toggleService(service)} />
-                  <span>{service}</span><b>{selected.includes(service) ? '✓' : '+'}</b>
+                  <span>{service}</span><b aria-hidden="true">{selected.includes(service) ? '✓' : '+'}</b>
                 </label>
               ))}
             </div>
-            {errors.services && <p className="field-error">{errors.services}</p>}
+            {errors.services && <p className="field-error" id="services-error">{errors.services}</p>}
           </fieldset>
           {printing && (
             <div className="print-options">
@@ -842,10 +784,10 @@ function ContactPage({ preselected }: { preselected: string[] }) {
               </fieldset>
             </div>
           )}
-          <label className={`field ${errors.brief ? 'has-error' : ''}`}>
+          <label className={`field ${errors.brief ? 'has-error' : ''}`} htmlFor="field-brief">
             <span>Project brief</span>
-            <textarea name="brief" rows={5} placeholder="What are you looking to make, and when do you need it?" />
-            {errors.brief && <small className="field-error">{errors.brief}</small>}
+            <textarea id="field-brief" name="brief" rows={5} placeholder="What are you looking to make, and when do you need it?" aria-invalid={errors.brief ? true : undefined} aria-describedby={errors.brief ? 'brief-error' : undefined} />
+            {errors.brief && <small className="field-error" id="brief-error">{errors.brief}</small>}
           </label>
           <button className="submit-button" type="submit" disabled={status === 'sending'}>
             <span>{status === 'sending' ? 'Sending enquiry…' : 'Send project enquiry'}</span>{icons.arrow}
@@ -860,12 +802,14 @@ function ContactPage({ preselected }: { preselected: string[] }) {
   )
 }
 
-function Field({ label, name, type = 'text', required, error, placeholder }: { label: string; name: string; type?: string; required?: boolean; error?: string; placeholder: string }) {
+function Field({ label, name, type = 'text', required, error, placeholder, autoComplete }: { label: string; name: string; type?: string; required?: boolean; error?: string; placeholder: string; autoComplete?: string }) {
+  const id = `field-${name}`
+  const errorId = `${name}-error`
   return (
-    <label className={`field ${error ? 'has-error' : ''}`}>
+    <label className={`field ${error ? 'has-error' : ''}`} htmlFor={id}>
       <span>{label}{required && ' *'}</span>
-      <input name={name} type={type} placeholder={placeholder} autoComplete={type === 'tel' ? 'tel' : undefined} aria-invalid={error ? true : undefined} />
-      {error && <small className="field-error">{error}</small>}
+      <input id={id} name={name} type={type} placeholder={placeholder} autoComplete={autoComplete} aria-invalid={error ? true : undefined} aria-describedby={error ? errorId : undefined} />
+      {error && <small className="field-error" id={errorId}>{error}</small>}
     </label>
   )
 }
@@ -874,7 +818,7 @@ function ContactBanner({ navigate, showLabel = true }: { navigate: (view: View) 
   return (
     <section className="contact-banner">
       {showLabel && <p className="eyebrow">Have something in mind?</p>}
-      <button onClick={() => navigate('contact')}><span>Let’s build it.</span>{icons.arrow}</button>
+      <Link to="/contact"><span>Let’s build it.</span>{icons.arrow}</Link>
     </section>
   )
 }
@@ -890,9 +834,9 @@ function Footer() {
         <div><p className="footer-label">Explore</p><Link to="/portfolio">Work</Link><Link to="/services">Services</Link><Link to="/about">About</Link><Link to="/contact">Contact</Link></div>
         <div><p className="footer-label">Services</p>{servicePages.map(item => <Link to={item.path} key={item.path}>{item.name}</Link>)}</div>
         <div><p className="footer-label">Contact</p><a href={mailto}>{brand.email}</a><a href={telHref}>{brand.phoneDisplay}</a><span>{brand.location}</span></div>
-        <div><p className="footer-label">Social</p><a href={brand.social.instagram} target="_blank" rel="noreferrer">Instagram ↗</a><a href={brand.social.facebook} target="_blank" rel="noreferrer">Facebook ↗</a><a href={brand.social.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a></div>
+        <div><p className="footer-label">Social</p><a href={brand.social.instagram} target="_blank" rel="noreferrer">Instagram</a><a href={brand.social.facebook} target="_blank" rel="noreferrer">Facebook</a><a href={brand.social.linkedin} target="_blank" rel="noreferrer">LinkedIn</a></div>
       </div>
-      <div className="footer-bottom"><span>© {new Date().getFullYear()} {brand.name}</span><span><Link to="/privacy">Privacy</Link> · <Link to="/terms">Terms</Link></span><button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>Back to top ↑</button></div>
+      <div className="footer-bottom"><span>© {new Date().getFullYear()} {brand.name}</span><span><Link to="/privacy">Privacy</Link> · <Link to="/terms">Terms</Link></span><button type="button" onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}>Back to top</button></div>
     </footer>
   )
 }
@@ -903,6 +847,8 @@ export default function FenixPublicSite() {
   const path = location.pathname.replace(/^\/|\/$/g, '')
   const service = getServicePage('/' + path)
   const legal = path === 'privacy' || path === 'terms' ? path : null
+  const knownPath = path === '' || Boolean(legal) || Boolean(service) || ['work', 'portfolio', 'services', 'about', 'contact'].includes(path)
+  const notFound = !knownPath
   const view: View = legal
     ? 'home'
     : service
@@ -920,9 +866,20 @@ export default function FenixPublicSite() {
         : 'Terms of Use | Fenix Sites'
       return
     }
+    if (notFound) {
+      document.title = 'Page not found | Fenix Sites'
+      let robots = document.head.querySelector<HTMLMetaElement>('meta[name="robots"]')
+      if (!robots) {
+        robots = document.createElement('meta')
+        robots.name = 'robots'
+        document.head.appendChild(robots)
+      }
+      robots.content = 'noindex, follow'
+      return
+    }
     const canonicalPath: SeoPath = service ? service.path : view === 'home' ? '/' : view === 'work' ? '/portfolio' : '/' + view as SeoPath
     applySeo(canonicalPath, Boolean(service) || path === '' || ['work', 'portfolio', 'services', 'about', 'contact'].includes(path))
-  }, [view, path, service, legal])
+  }, [view, path, service, legal, notFound])
   const project = location.hash === '#project'
     ? projects.find((item) => item.name === location.state?.project) ?? null
     : null
@@ -999,14 +956,18 @@ export default function FenixPublicSite() {
 
   return (
     <div className="fenix-public">
+      <a className="skip-link" href="#main">Skip to content</a>
       <Header current={view} navigate={navigate} />
+      <div id="main" tabIndex={-1}>
       {legal === 'privacy' && <PrivacyPage />}
       {legal === 'terms' && <TermsPage />}
-      {!legal && view === 'home' && <Home navigate={navigate} openProject={openProject} />}
-      {!legal && view === 'work' && <WorkPage openProject={openProject} />}
-      {!legal && (service ? <ServiceLanding service={service} /> : view === 'services' && <ServicesPage navigate={navigate} inquire={inquire} />)}
-      {!legal && view === 'about' && <AboutPage navigate={navigate} />}
-      {!legal && view === 'contact' && <ContactPage key={location.key} preselected={preselected} />}
+      {notFound && <NotFoundPage />}
+      {!legal && !notFound && view === 'home' && <Home navigate={navigate} openProject={openProject} />}
+      {!legal && !notFound && view === 'work' && <WorkPage openProject={openProject} />}
+      {!legal && !notFound && (service ? <ServiceLanding service={service} /> : view === 'services' && <ServicesPage navigate={navigate} inquire={inquire} />)}
+      {!legal && !notFound && view === 'about' && <AboutPage navigate={navigate} />}
+      {!legal && !notFound && view === 'contact' && <ContactPage key={location.key} preselected={preselected} />}
+      </div>
       <Footer />
       <PhoenixChat open={chatOpen} onOpen={() => setChatOpen(true)} onClose={() => setChatOpen(false)} collapsedPhoenix={false} hidden={Boolean(project)} />
       {project && <ProjectModal project={project} close={closeProject} />}
