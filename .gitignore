@@ -41,3 +41,7 @@ lerna-debug.log*
 # Local scratch files
 invoice-fenixsites-website.html
 
+# Python
+__pycache__/
+*.py[cod]
+
