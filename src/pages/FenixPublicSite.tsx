@@ -182,7 +182,9 @@ function ProjectModal({ project, close }: { project: Project; close: () => void 
   return (
     <div className="modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && close()}>
       <article className="project-modal" ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="project-title">
-        <button className="modal-close" onClick={close} aria-label="Close project details">Close <span aria-hidden="true">×</span></button>
+        <div className="modal-toolbar">
+          <button className="modal-close" onClick={close} aria-label="Close project details">Close <span aria-hidden="true">×</span></button>
+        </div>
         <div className="modal-image" style={{ '--project-tone': project.tone } as CSSProperties}>
           {project.name === 'HidiJobs' ? <div className="project-branded-preview"><span>Jobs marketplace</span><strong>Hidi<span>Jobs</span></strong><small>hidijobs.com</small></div> : <img src={projectImage(project)} alt={`${project.name} website preview`} />}
         </div>

@@ -32,6 +32,7 @@
 
 html {
   scroll-padding-top: 96px;
+  scroll-padding-bottom: 96px;
 }
 
 .fenix-public :focus-visible {
@@ -261,16 +262,42 @@ html {
   padding-top: 72px;
   padding-bottom: 48px;
 }
+.fenix-public .modal-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 12px 0;
+  background: #11110f;
+}
+.fenix-public .modal-close {
+  position: static;
+  right: auto;
+  top: auto;
+}
 .fenix-public .modal-image {
-  height: min(46vh, 520px);
+  height: auto;
+  background: #0b0c0d;
 }
 .fenix-public .modal-image img {
-  object-fit: cover;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(52vh, 560px);
+  object-fit: contain;
   object-position: top center;
   background: #0b0c0d;
 }
 .fenix-public .contact-page {
   padding-bottom: 108px;
+}
+.fenix-public .field input,
+.fenix-public .field textarea,
+.fenix-public .submit-button,
+.fenix-public .service-selector label {
+  scroll-margin-bottom: 96px;
+  scroll-margin-top: 96px;
 }
 .fenix-public .modal-story p {
   font-size: 15px;
@@ -344,17 +371,8 @@ html {
 }
 
 @media (max-width: 768px) {
-  .fenix-public .modal-image {
-    height: auto;
-    max-height: none;
-  }
   .fenix-public .modal-image img {
-    display: block;
-    width: 100%;
-    height: auto;
     max-height: 42vh;
-    object-fit: contain;
-    object-position: top center;
   }
   .fenix-public .hero {
     padding-top: 88px;
