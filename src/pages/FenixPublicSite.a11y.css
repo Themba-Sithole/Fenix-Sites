@@ -262,12 +262,15 @@ html {
   padding-bottom: 48px;
 }
 .fenix-public .modal-image {
-  height: min(58vh, 640px);
+  height: min(46vh, 520px);
 }
 .fenix-public .modal-image img {
   object-fit: cover;
   object-position: top center;
   background: #0b0c0d;
+}
+.fenix-public .contact-page {
+  padding-bottom: 108px;
 }
 .fenix-public .modal-story p {
   font-size: 15px;
@@ -341,6 +344,18 @@ html {
 }
 
 @media (max-width: 768px) {
+  .fenix-public .modal-image {
+    height: auto;
+    max-height: none;
+  }
+  .fenix-public .modal-image img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 42vh;
+    object-fit: contain;
+    object-position: top center;
+  }
   .fenix-public .hero {
     padding-top: 88px;
   }
