@@ -392,6 +392,138 @@ html {
   }
 }
 
+.fenix-public .hero-sculpture--still {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  overflow: visible;
+  background: transparent;
+}
+.fenix-public .hero-sculpture.hero-sculpture--still img.hero-phoenix {
+  display: block;
+  width: min(100%, 540px);
+  height: auto;
+  max-height: min(58vh, 460px);
+  aspect-ratio: 1192 / 800;
+  object-fit: contain;
+  object-position: center;
+  mix-blend-mode: normal;
+  filter: drop-shadow(0 18px 36px #e8b45d38);
+}
+.fenix-public .hero-services {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.fenix-public .hero-services a {
+  min-height: 44px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #c0aa7b68;
+  border-radius: 4px;
+  color: #f3e6c8;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+}
+.fenix-public .hero-services a:hover,
+.fenix-public .hero-services a:focus-visible {
+  border-color: #e8b45d;
+  color: #fff6e4;
+}
+
+@media (max-width: 768px) {
+  .fenix-public .hero-sculpture--still {
+    gap: 12px;
+    padding: 4px 0 0;
+  }
+  .fenix-public .hero-sculpture.hero-sculpture--still img.hero-phoenix {
+    width: min(100%, 300px);
+    max-height: 210px;
+  }
+}
+
+@media (min-width: 481px) and (max-width: 768px) {
+  .fenix-public .hero-sculpture.hero-sculpture--still img.hero-phoenix {
+    width: min(100%, 380px);
+    max-height: 260px;
+  }
+  .fenix-public .hero-services a {
+    min-height: 44px;
+    font-size: 13px;
+    padding: 0 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .fenix-public .hero {
+    padding-bottom: 78px;
+  }
+  .fenix-public .hero-sculpture--still {
+    gap: 10px;
+  }
+  .fenix-public .hero-sculpture.hero-sculpture--still img.hero-phoenix {
+    width: min(100%, 248px);
+    max-height: 168px;
+  }
+  .fenix-public .hero-services {
+    gap: 6px;
+  }
+  .fenix-public .hero-services a {
+    padding: 0 10px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 480px) and (max-height: 780px) {
+  .fenix-public .hero-sculpture.hero-sculpture--still img.hero-phoenix {
+    width: min(100%, 228px);
+    max-height: 154px;
+  }
+  .fenix-public .hero-copy .button {
+    width: calc(100% - 68px);
+    justify-content: center;
+    white-space: nowrap;
+  }
+  .fenix-chat-launcher {
+    width: 52px;
+    height: 52px;
+    padding: 6px;
+    justify-content: center;
+  }
+  .fenix-chat-launcher span,
+  .fenix-chat-launcher i {
+    display: none;
+  }
+  .fenix-chat-launcher img {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@media (max-width: 480px) and (max-height: 700px) {
+  .fenix-public .hero-sculpture.hero-sculpture--still img.hero-phoenix {
+    width: min(100%, 196px);
+    max-height: 132px;
+  }
+  .fenix-public .hero-layout {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 480px) and (max-height: 650px) {
+  .fenix-public .hero-sculpture.hero-sculpture--still img.hero-phoenix {
+    width: min(100%, 168px);
+    max-height: 106px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fenix-public .contact-banner a:hover svg,
   .fenix-public .arrow-link:hover svg {

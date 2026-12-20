@@ -6,8 +6,6 @@ import { deliverContact } from '../lib/deliverContact'
 import { brand, mailto, telHref } from '../lib/brand'
 import { featuredPortfolioNames, portfolioProjects, portfolioScreenshot, type PortfolioFilter, type PortfolioProject } from '../lib/portfolio'
 import { NotFoundPage, PrivacyPage, TermsPage } from './LegalPages'
-import { PhoenixWorld } from './PhoenixWorld'
-import { PhoenixCompanion } from './PhoenixCompanion'
 import { PhoenixChat } from './PhoenixChat'
 import './FenixPublicSite.css'
 import './FenixPublicSite.a11y.css'
@@ -204,7 +202,6 @@ function ProjectModal({ project, close }: { project: Project; close: () => void 
 }
 
 function Hero() {
-  const [pulse, setPulse] = useState(0)
   return (
     <section className="hero">
       <div className="hero-coordinate" aria-hidden="true"><span>FS / 01</span><span>33°55′ S · 18°25′ E</span><span>BUILT IN CAPE TOWN</span></div>
@@ -218,32 +215,20 @@ function Hero() {
             <Link className="button button--ghost" to="/portfolio">Explore our work {icons.arrow}</Link>
           </div>
         </div>
-        <div className="hero-sculpture">
-          <PhoenixWorld />
-          <div className="phoenix-stage-grid" aria-hidden="true" />
-          <div className="phoenix-orbit phoenix-orbit--outer" aria-hidden="true" />
-          <div className="phoenix-orbit phoenix-orbit--inner" aria-hidden="true" />
-          <button type="button" className="phoenix-sigil" onClick={() => setPulse(n => n + 1)} aria-label="Ignite the phoenix">
-            <svg key={pulse} className={pulse ? 'sigil-burst' : ''} viewBox="0 0 480 480" role="presentation" fill="none">
-              <defs>
-                <linearGradient id="phoenix-gold" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff1b2"/><stop offset=".35" stopColor="#e8b85d"/><stop offset=".7" stopColor="#a96e26"/><stop offset="1" stopColor="#e58b39"/></linearGradient>
-                <radialGradient id="phoenix-core"><stop stopColor="#ffdd8a" stopOpacity=".42"/><stop offset="1" stopColor="#ff7a1f" stopOpacity="0"/></radialGradient>
-                <g id="phoenix-wing">
-                  {Array.from({ length: 10 }, (_, n) => {
-                    const x = 35 + n * 16, y = 110 + n * 9
-                    return <path key={n} d={`M 226 ${202 + n * 5} Q ${x + 48} ${y + 67} ${x} ${y - 28} Q ${x + 17} ${y + 70} 226 ${221 + n * 6} Z`} fill="url(#phoenix-gold)" stroke="#ffe1a4" strokeWidth=".65" opacity={1 - n * .045} />
-                  })}
-                </g>
-              </defs>
-              <circle cx="240" cy="240" r="175" fill="url(#phoenix-core)" />
-              <g className="sigil-wings"><use href="#phoenix-wing"/><use href="#phoenix-wing" transform="translate(480 0) scale(-1 1)"/></g>
-              <path d="M240 108 Q270 132 247 159 L269 151 251 178 Q270 212 249 266 L240 301 231 266 Q210 212 229 178 Q210 150 240 108Z" fill="url(#phoenix-gold)" stroke="#fff2c2" strokeWidth="1.2"/>
-              {[0,1,2,3,4].map(n => <path key={n} d={`M 240 275 Q ${188 + n * 26} 343 ${190 + n * 25} ${405 - Math.abs(2-n)*12} L 240 298 Z`} fill="url(#phoenix-gold)" stroke="#d39547" strokeWidth=".7"/>)}
-              <path d="M240 126 L240 289 M225 223 L240 243 255 223" stroke="#fff4c8" strokeWidth="1" opacity=".75"/>
-            </svg>
-          </button>
-          <PhoenixCompanion />
-          <div className="phoenix-stage-caption"><span>01 / THE PHOENIX</span><span><i /> MOVE TO EXPLORE · TAP TO IGNITE</span></div>
+        <div className="hero-sculpture hero-sculpture--still">
+          <img
+            className="hero-phoenix"
+            src="/images/phoenix-hero.webp"
+            alt="Golden phoenix with open wings, the Fenix Sites mark"
+            width="1192"
+            height="800"
+            decoding="async"
+          />
+          <nav className="hero-services" aria-label="Explore Fenix services">
+            <Link to="/website-design-cape-town">Web design</Link>
+            <Link to="/digital-marketing-cape-town">Digital marketing</Link>
+            <Link to="/software-development-cape-town">Software</Link>
+          </nav>
         </div>
       </div>
       <div className="hero-foot"><a href="#capabilities"><span>↓</span> Scroll to explore</a><div>DESIGN <b>+</b> ENGINEERING <b>+</b> CULTURE</div><span>FENIX / STUDIO</span></div>
