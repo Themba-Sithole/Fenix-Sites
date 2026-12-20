@@ -218,10 +218,10 @@ function Hero() {
         <div className="hero-sculpture hero-sculpture--still">
           <img
             className="hero-phoenix"
-            src="/images/phoenix-hero.webp"
-            alt="Golden phoenix with open wings, the Fenix Sites mark"
-            width="1192"
-            height="800"
+            src="/images/fenix-mark.png"
+            alt="Fenix Sites phoenix mark"
+            width="524"
+            height="328"
             decoding="async"
           />
           <nav className="hero-services" aria-label="Explore Fenix services">
