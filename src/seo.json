@@ -331,6 +331,18 @@
           }
         ]
       }
+    },
+    "/privacy": {
+      "title": "Privacy Policy | Fenix Sites",
+      "description": "Read how Fenix Sites collects, uses and protects personal information for website enquiries, Ask Fenix chat and standard hosting logs."
+    },
+    "/terms": {
+      "title": "Terms of Use | Fenix Sites",
+      "description": "Terms of use for the Fenix Sites website, including project enquiries, intellectual property and limitations for fenixsites.co.za."
+    },
+    "/web-design-south-africa": {
+      "title": "Web Design South Africa | Remote Website Projects | Fenix Sites",
+      "description": "Fenix Sites is a Cape Town web design studio working with businesses across South Africa, including remote projects for Johannesburg, Durban and Pretoria, plus clients elsewhere in Africa."
     }
   },
   "name": "Fenix Sites"

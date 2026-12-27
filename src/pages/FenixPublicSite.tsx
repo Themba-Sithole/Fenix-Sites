@@ -1,6 +1,6 @@
 import { type CSSProperties, type FormEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { applySeo, getServicePage, servicePages, type SeoPath, type ServiceContent } from '../seo'
+import { applyNotFoundSeo, applySeo, getServicePage, servicePages, type SeoPath, type ServiceContent } from '../seo'
 import { submitInquiry } from '../hooks/useInquiries'
 import { deliverContact } from '../lib/deliverContact'
 import { brand, mailto, telHref } from '../lib/brand'
@@ -8,6 +8,7 @@ import { PrivacyPage, TermsPage } from './LegalPages'
 import { PhoenixWorld } from './PhoenixWorld'
 import { PhoenixCompanion } from './PhoenixCompanion'
 import { PhoenixChat } from './PhoenixChat'
+import { NationalPage } from './NationalPage'
 import './FenixPublicSite.css'
 
 type View = 'home' | 'work' | 'services' | 'about' | 'contact'
@@ -21,6 +22,7 @@ type Project = {
   description: string
   tone: string
   action?: string
+  localImage?: string
 }
 
 const projects: Project[] = [
@@ -55,6 +57,7 @@ const projects: Project[] = [
     url: 'https://prime-ledger-accounting.vercel.app/',
     description: 'A polished professional-services site that makes accounting support simple to navigate.',
     tone: '#aabdf6',
+    localImage: '/images/portfolio/prime-ledger.jpg',
   },
   {
     name: 'D-S Panel Shop',
@@ -146,8 +149,9 @@ const icons = {
   ),
 }
 
-function screenshot(url: string) {
-  return `https://s.wordpress.com/mshots/v1/${encodeURIComponent(url)}?w=1400`
+function screenshot(project: Project) {
+  if (project.localImage) return project.localImage
+  return `https://s.wordpress.com/mshots/v1/${encodeURIComponent(project.url)}?w=1400`
 }
 
 function Brand({ compact = false }: { compact?: boolean }) {
@@ -232,7 +236,7 @@ function ProjectCard({ project, large = false, onOpen }: { project: Project; lar
   return (
     <article className={`project-card project-card--${project.name.toLowerCase().replaceAll(' ', '-')} ${large ? 'project-card--large' : ''}`} style={{ '--project-tone': project.tone } as CSSProperties}>
       <button className="project-image" onClick={onOpen} aria-label={`View ${project.name} project details`}>
-        {project.name === 'HidiJobs' ? <div className="project-branded-preview"><span>PORTFOLIO / WEBSITE</span><strong>Hidi<span>Jobs</span></strong><small>hidijobs.com</small></div> : <img src={screenshot(project.url)} alt={`${project.name} website homepage preview`} loading={large ? 'eager' : 'lazy'} onError={event => { event.currentTarget.hidden = true }} />}
+        {project.name === 'HidiJobs' ? <div className="project-branded-preview"><span>PORTFOLIO / WEBSITE</span><strong>Hidi<span>Jobs</span></strong><small>hidijobs.com</small></div> : <img src={screenshot(project)} alt={`${project.name} website homepage preview`} loading={large ? 'eager' : 'lazy'} onError={event => { event.currentTarget.hidden = true }} />}
         <span className="project-open">View project {icons.arrow}</span>
       </button>
       <div className="project-meta">
@@ -260,7 +264,7 @@ function ProjectModal({ project, close }: { project: Project; close: () => void 
       <article className="project-modal" role="dialog" aria-modal="true" aria-labelledby="project-title">
         <button className="modal-close" onClick={close} aria-label="Close project details">Close <span>×</span></button>
         <div className="modal-image" style={{ '--project-tone': project.tone } as CSSProperties}>
-          {project.name === 'HidiJobs' ? <div className="project-branded-preview"><span>PORTFOLIO / WEBSITE</span><strong>Hidi<span>Jobs</span></strong><small>hidijobs.com</small></div> : <img src={screenshot(project.url)} alt={`${project.name} website preview`} />}
+          {project.name === 'HidiJobs' ? <div className="project-branded-preview"><span>PORTFOLIO / WEBSITE</span><strong>Hidi<span>Jobs</span></strong><small>hidijobs.com</small></div> : <img src={screenshot(project)} alt={`${project.name} website preview`} />}
         </div>
         <div className="modal-copy">
           <p className="eyebrow">{project.category}</p>
@@ -278,15 +282,14 @@ function ProjectModal({ project, close }: { project: Project; close: () => void 
 }
 
 function Hero() {
-  const [pulse, setPulse] = useState(0)
   return (
     <section className="hero">
-      <div className="hero-coordinate" aria-hidden="true"><span>FS / 01</span><span>33°55′ S · 18°25′ E</span><span>BUILT IN CAPE TOWN</span></div>
+      <div className="hero-coordinate" aria-hidden="true"><span>FS / 01</span><span>33°55′ S · 18°25′ E</span><span>WEB DESIGN IN CAPE TOWN</span></div>
       <div className="hero-layout">
         <div className="hero-copy">
-          <div className="hero-eyebrow"><span className="hero-signal" /> INDEPENDENT DIGITAL STUDIO <span>— 01</span></div>
-          <h1><span>Built to</span><span>ignite.</span><span><em>Made to last.</em></span></h1>
-          <p>Cape Town web design and development agency for business websites, software, branding, print and digital marketing.</p>
+          <div className="hero-eyebrow"><span className="hero-signal" /> CAPE TOWN WEB DESIGN STUDIO <span>— 01</span></div>
+          <h1><span>Web design</span><span>built to ignite.</span><span><em>Made to last.</em></span></h1>
+          <p>Fenix Sites designs and builds websites for businesses. We also develop software, brand, print and digital marketing from Hout Bay, Cape Town.</p>
           <div className="hero-actions">
             <Link className="button button--ember" to="/contact">Start a project {icons.arrow}</Link>
             <Link className="button button--ghost" to="/portfolio">Explore our work {icons.arrow}</Link>
@@ -297,31 +300,26 @@ function Hero() {
           <div className="phoenix-stage-grid" aria-hidden="true" />
           <div className="phoenix-orbit phoenix-orbit--outer" aria-hidden="true" />
           <div className="phoenix-orbit phoenix-orbit--inner" aria-hidden="true" />
-          <button type="button" className="phoenix-sigil" onClick={() => setPulse(n => n + 1)} aria-label="Ignite the phoenix">
-            <svg key={pulse} className={pulse ? 'sigil-burst' : ''} viewBox="0 0 480 480" role="presentation" fill="none">
-              <defs>
-                <linearGradient id="phoenix-gold" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff1b2"/><stop offset=".35" stopColor="#e8b85d"/><stop offset=".7" stopColor="#a96e26"/><stop offset="1" stopColor="#e58b39"/></linearGradient>
-                <radialGradient id="phoenix-core"><stop stopColor="#ffdd8a" stopOpacity=".42"/><stop offset="1" stopColor="#ff7a1f" stopOpacity="0"/></radialGradient>
-                <g id="phoenix-wing">
-                  {Array.from({ length: 10 }, (_, n) => {
-                    const x = 35 + n * 16, y = 110 + n * 9
-                    return <path key={n} d={`M 226 ${202 + n * 5} Q ${x + 48} ${y + 67} ${x} ${y - 28} Q ${x + 17} ${y + 70} 226 ${221 + n * 6} Z`} fill="url(#phoenix-gold)" stroke="#ffe1a4" strokeWidth=".65" opacity={1 - n * .045} />
-                  })}
-                </g>
-              </defs>
-              <circle cx="240" cy="240" r="175" fill="url(#phoenix-core)" />
-              <g className="sigil-wings"><use href="#phoenix-wing"/><use href="#phoenix-wing" transform="translate(480 0) scale(-1 1)"/></g>
-              <path d="M240 108 Q270 132 247 159 L269 151 251 178 Q270 212 249 266 L240 301 231 266 Q210 212 229 178 Q210 150 240 108Z" fill="url(#phoenix-gold)" stroke="#fff2c2" strokeWidth="1.2"/>
-              {[0,1,2,3,4].map(n => <path key={n} d={`M 240 275 Q ${188 + n * 26} 343 ${190 + n * 25} ${405 - Math.abs(2-n)*12} L 240 298 Z`} fill="url(#phoenix-gold)" stroke="#d39547" strokeWidth=".7"/>)}
-              <path d="M240 126 L240 289 M225 223 L240 243 255 223" stroke="#fff4c8" strokeWidth="1" opacity=".75"/>
-            </svg>
-          </button>
           <PhoenixCompanion />
-          <div className="phoenix-stage-caption"><span>01 / THE PHOENIX</span><span><i /> MOVE TO EXPLORE · TAP TO IGNITE</span></div>
+          <div className="phoenix-stage-caption"><span>01 / THE PHOENIX</span><span><i /> TAP TO IGNITE</span></div>
         </div>
       </div>
-      <div className="hero-foot"><a href="#capabilities"><span>↓</span> Scroll to explore</a><div>DESIGN <b>+</b> ENGINEERING <b>+</b> CULTURE</div><span>FENIX / STUDIO</span></div>
+      <div className="hero-foot"><a href="#capabilities"><span>↓</span> Scroll to explore</a><div>WEB DESIGN <b>+</b> SOFTWARE <b>+</b> MARKETING</div><span>FENIX / STUDIO</span></div>
     </section>
+  )
+}
+
+function NotFoundPage() {
+  return (
+    <main className="page not-found-page section-shell">
+      <p className="eyebrow">404</p>
+      <h1>This page is not here.</h1>
+      <p>The address may be mistyped, or the page may have moved. Head home, or look through website design work and services.</p>
+      <div className="hero-actions">
+        <Link className="button button--ember" to="/">Back to home</Link>
+        <Link className="button button--ghost" to="/portfolio">Explore our work</Link>
+      </div>
+    </main>
   )
 }
 
@@ -335,6 +333,7 @@ function Home({ navigate, openProject }: { navigate: (view: View, anchor?: strin
           <h2>Web &<br />Software</h2>
           <p>Websites, e-commerce and custom software designed to make the business easier to understand and use.</p>
           <Link className="arrow-link" to="/website-design-cape-town"><span>Website design in Cape Town</span>{icons.arrow}</Link>
+          <Link className="arrow-link" to="/web-design-south-africa"><span>Web design across South Africa</span>{icons.arrow}</Link>
         </article>
         <article className="home-capability home-capability--marketing">
           <span className="capability-index">02 / CREATIVE &amp; MARKETING</span>
@@ -619,7 +618,7 @@ function ServicesPage({ navigate, inquire }: { navigate: (view: View, anchor?: s
       <section className="seo-faq section-shell" aria-labelledby="service-faq">
         <p className="eyebrow">Your project / Frequently asked questions</p>
         <h2 id="service-faq">Questions before we start?</h2>
-        <details><summary>Do you design websites for businesses in Cape Town?</summary><p>Yes. Fenix Sites is based in Cape Town and builds responsive business websites, landing pages and online stores. We also work with clients remotely.</p></details>
+        <details><summary>Do you design websites for businesses in Cape Town?</summary><p>Yes. Fenix Sites is based in Cape Town and builds responsive business websites, landing pages and online stores. We also work with clients remotely across South Africa. See <Link to="/web-design-south-africa">web design in South Africa</Link>.</p></details>
         <details><summary>Can you build custom software or a booking system?</summary><p>We develop web applications, business tools, booking systems and integrations. Tell us about your workflow so we can recommend an appropriate solution.</p></details>
         <details><summary>Can you help with design, print and digital marketing together?</summary><p>Yes. Our marketing division offers logo and graphic design, posters, flyers, printing, social media management and advertising for a consistent brand across digital and physical formats.</p></details>
         <details><summary>How do I request a quote?</summary><p>Visit our <Link to="/contact">contact page</Link> and describe your project, goals and required services. We can discuss the scope before preparing a tailored quote.</p></details>
@@ -706,7 +705,7 @@ function AboutPage({ navigate }: { navigate: (view: View) => void }) {
         <div>
           <p className="eyebrow">Based in Cape Town</p>
           <h2>{brand.location}</h2>
-          <p>Independent digital studio working with businesses across South Africa — on-site when it helps, remote when it doesn’t.</p>
+          <p>Independent digital studio working with businesses across South Africa — on-site when it helps, remote when it doesn’t. <Link to="/web-design-south-africa">See how we work nationally</Link>.</p>
         </div>
         <div className="about-presence-contact">
           <a href={mailto}>{brand.email}</a>
@@ -887,7 +886,7 @@ function Footer() {
         <p>Websites, software, brand, print and digital marketing — built in Cape Town.</p>
       </div>
       <div className="footer-grid">
-        <div><p className="footer-label">Explore</p><Link to="/portfolio">Work</Link><Link to="/services">Services</Link><Link to="/about">About</Link><Link to="/contact">Contact</Link></div>
+        <div><p className="footer-label">Explore</p><Link to="/portfolio">Work</Link><Link to="/services">Services</Link><Link to="/about">About</Link><Link to="/web-design-south-africa">South Africa</Link><Link to="/contact">Contact</Link></div>
         <div><p className="footer-label">Services</p>{servicePages.map(item => <Link to={item.path} key={item.path}>{item.name}</Link>)}</div>
         <div><p className="footer-label">Contact</p><a href={mailto}>{brand.email}</a><a href={telHref}>{brand.phoneDisplay}</a><span>{brand.location}</span></div>
         <div><p className="footer-label">Social</p><a href={brand.social.instagram} target="_blank" rel="noreferrer">Instagram ↗</a><a href={brand.social.facebook} target="_blank" rel="noreferrer">Facebook ↗</a><a href={brand.social.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a></div>
@@ -903,7 +902,10 @@ export default function FenixPublicSite() {
   const path = location.pathname.replace(/^\/|\/$/g, '')
   const service = getServicePage('/' + path)
   const legal = path === 'privacy' || path === 'terms' ? path : null
-  const view: View = legal
+  const national = path === 'web-design-south-africa'
+  const knownPublic = path === '' || ['work', 'portfolio', 'services', 'about', 'contact', 'privacy', 'terms', 'web-design-south-africa'].includes(path) || Boolean(service)
+  const notFound = !knownPublic
+  const view: View = legal || national || notFound
     ? 'home'
     : service
       ? 'services'
@@ -914,15 +916,21 @@ export default function FenixPublicSite() {
           : 'home'
   const [chatOpen, setChatOpen] = useState(false)
   useEffect(() => {
+    if (notFound) {
+      applyNotFoundSeo()
+      return
+    }
     if (legal) {
-      document.title = legal === 'privacy'
-        ? 'Privacy Policy | Fenix Sites'
-        : 'Terms of Use | Fenix Sites'
+      applySeo(('/' + legal) as SeoPath)
+      return
+    }
+    if (national) {
+      applySeo('/web-design-south-africa')
       return
     }
     const canonicalPath: SeoPath = service ? service.path : view === 'home' ? '/' : view === 'work' ? '/portfolio' : '/' + view as SeoPath
     applySeo(canonicalPath, Boolean(service) || path === '' || ['work', 'portfolio', 'services', 'about', 'contact'].includes(path))
-  }, [view, path, service, legal])
+  }, [view, path, service, legal, national, notFound])
   const project = location.hash === '#project'
     ? projects.find((item) => item.name === location.state?.project) ?? null
     : null
@@ -1002,11 +1010,13 @@ export default function FenixPublicSite() {
       <Header current={view} navigate={navigate} />
       {legal === 'privacy' && <PrivacyPage />}
       {legal === 'terms' && <TermsPage />}
-      {!legal && view === 'home' && <Home navigate={navigate} openProject={openProject} />}
-      {!legal && view === 'work' && <WorkPage openProject={openProject} />}
-      {!legal && (service ? <ServiceLanding service={service} /> : view === 'services' && <ServicesPage navigate={navigate} inquire={inquire} />)}
-      {!legal && view === 'about' && <AboutPage navigate={navigate} />}
-      {!legal && view === 'contact' && <ContactPage key={location.key} preselected={preselected} />}
+      {national && <NationalPage />}
+      {notFound && <NotFoundPage />}
+      {!legal && !national && !notFound && view === 'home' && <Home navigate={navigate} openProject={openProject} />}
+      {!legal && !national && !notFound && view === 'work' && <WorkPage openProject={openProject} />}
+      {!legal && !national && !notFound && (service ? <ServiceLanding service={service} /> : view === 'services' && <ServicesPage navigate={navigate} inquire={inquire} />)}
+      {!legal && !national && !notFound && view === 'about' && <AboutPage navigate={navigate} />}
+      {!legal && !national && !notFound && view === 'contact' && <ContactPage key={location.key} preselected={preselected} />}
       <Footer />
       <PhoenixChat open={chatOpen} onOpen={() => setChatOpen(true)} onClose={() => setChatOpen(false)} collapsedPhoenix={false} hidden={Boolean(project)} />
       {project && <ProjectModal project={project} close={closeProject} />}

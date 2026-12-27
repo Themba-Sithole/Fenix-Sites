@@ -1,6 +1,7 @@
 {
   "outputDirectory": "build",
   "framework": "vite",
+  "trailingSlash": false,
   "redirects": [
     {
       "source": "/work",
@@ -16,6 +17,24 @@
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
         { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
         { "key": "X-Frame-Options", "value": "SAMEORIGIN" }
+      ]
+    },
+    {
+      "source": "/admin",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/admin/",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
       ]
     },
     {
@@ -63,6 +82,10 @@
       "destination": "/terms.html"
     },
     {
+      "source": "/web-design-south-africa",
+      "destination": "/web-design-south-africa.html"
+    },
+    {
       "source": "/website-design-cape-town",
       "destination": "/website-design-cape-town.html"
     },
@@ -95,8 +118,12 @@
       "destination": "/business-it-setup-cape-town.html"
     },
     {
-      "source": "/((?!api/).*)",
-      "destination": "/index.html"
+      "source": "/admin",
+      "destination": "/admin.html"
+    },
+    {
+      "source": "/admin/:path*",
+      "destination": "/admin.html"
     }
   ]
 }

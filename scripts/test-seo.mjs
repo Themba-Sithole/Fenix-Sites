@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 const seo=JSON.parse(readFileSync('src/seo.json','utf8'));
 const vercel=JSON.parse(readFileSync('vercel.json','utf8'));
 const xml=readFileSync('build/sitemap.xml','utf8');
@@ -7,6 +8,8 @@ const urls=[...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
 assert.deepEqual(urls,Object.keys(seo.pages).map(p=>seo.origin+p));
 assert.equal(new Set(Object.values(seo.pages).map(p=>p.title)).size,urls.length);
 assert.equal(new Set(Object.values(seo.pages).map(p=>p.description)).size,urls.length);
+assert.equal(vercel.trailingSlash,false);
+assert.equal(vercel.rewrites.some(r=>r.source==='/((?!api/).*)'),false);
 const esc = s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 for(const [path,page] of Object.entries(seo.pages)){
   const html=readFileSync('build/'+(path==='/'?'index':path.slice(1))+'.html','utf8');
@@ -17,9 +20,13 @@ for(const [path,page] of Object.entries(seo.pages)){
   assert.ok(html.includes('name="description"'));
   assert.ok(html.includes('property="og:site_name" content="Fenix Sites"'));
   const schema=JSON.parse(html.match(/id="fenix-schema">(.*?)<\/script>/s)[1]);
-  assert.ok(schema['@graph'].some(i=>i['@type']==='Organization' && i.name==='Fenix Sites'));
+  assert.ok(schema['@graph'].some(i=>{
+    const types=Array.isArray(i['@type'])?i['@type']:[i['@type']];
+    return types.includes('ProfessionalService') && types.includes('LocalBusiness') && i.name==='Fenix Sites' && i.telephone==='+27623347216' && i.address?.addressLocality==='Hout Bay';
+  }));
   assert.ok(schema['@graph'].some(i=>i['@type']==='WebSite' && i.name==='Fenix Sites'));
   const image=html.match(/property="og:image" content="([^"]+)"/)[1];
+  assert.ok(image.endsWith('/images/og-preview.jpg'));
   assert.ok(existsSync('build'+new URL(image).pathname));
   if(path!=='/') assert.ok(vercel.rewrites.some(r=>r.source===path&&r.destination===path+'.html'));
   if(page.service) {
@@ -31,4 +38,28 @@ for(const [path,page] of Object.entries(seo.pages)){
   }
   console.log('PASS',path,page.title);
 }
+const privacy=readFileSync('build/privacy.html','utf8');
+const terms=readFileSync('build/terms.html','utf8');
+assert.ok(privacy.includes('rel="canonical" href="https://www.fenixsites.co.za/privacy"'));
+assert.ok(terms.includes('rel="canonical" href="https://www.fenixsites.co.za/terms"'));
+assert.ok(privacy.includes('<h1>Privacy Policy</h1>'));
+assert.ok(terms.includes('<h1>Terms of Use</h1>'));
+const notFound=readFileSync('build/404.html','utf8');
+assert.ok(notFound.includes('noindex'));
+assert.ok(notFound.includes('Page not found | Fenix Sites'));
+assert.equal(notFound.includes('rel="canonical" href="https://www.fenixsites.co.za/"'),false);
+const admin=readFileSync('build/admin.html','utf8');
+assert.ok(admin.includes('noindex, nofollow'));
+assert.equal(admin.includes('index, follow'),false);
+assert.ok(vercel.rewrites.some(r=>r.source==='/admin'&&r.destination==='/admin.html'));
+assert.ok(vercel.headers.some(h=>h.source==='/admin'&&h.headers.some(x=>x.key==='X-Robots-Tag'&&x.value==='noindex, nofollow')));
+const size=execFileSync('python3',['-c','from PIL import Image; im=Image.open("public/images/og-preview.jpg"); print(im.size[0], im.size[1], im.format)'],{encoding:'utf8'}).trim();
+assert.equal(size,'1200 630 JPEG');
+const home=readFileSync('build/index.html','utf8');
+assert.ok(home.includes('Web design'));
+assert.equal(home.includes('scene.splinecode'),false);
+assert.equal(home.includes('s.wordpress.com/mshots/v1/https%3A%2F%2Fprime-ledger-accounting.vercel.app'),false);
+const portfolio=readFileSync('build/portfolio.html','utf8');
+assert.ok(portfolio.includes('/images/portfolio/prime-ledger.jpg'));
+assert.ok(portfolio.includes('s.wordpress.com/mshots/v1/https%3A%2F%2Fwww.chikwamapay.com%2F'));
 console.log('All SEO, site naming, prerendered content, routing, schema, social images and sitemap checks passed');
