@@ -61,7 +61,7 @@
   .fenix-public .hero-sculpture:has(.world-services) .world-landing {
     display:none;
   }
-  .fenix-public .hero-sculpture:has(.world-services) .phoenix-sigil {
+  .fenix-public .hero-sculpture:has(.world-services) .phoenix-flight {
     position:absolute;
     z-index:2;
     top:0;
@@ -69,7 +69,6 @@
     width:clamp(148px,42vw,190px);
     margin:0;
     transform:translateX(-50%);
-    animation:none;
   }
   .world-services {
     position:relative;
@@ -138,7 +137,7 @@
   }
 }
 @media(max-width:480px) {
-  .fenix-public .hero-sculpture:has(.world-services) .phoenix-sigil {width:clamp(132px,38vw,156px);}
+  .fenix-public .hero-sculpture:has(.world-services) .phoenix-flight {width:clamp(132px,38vw,156px);}
   .phoenix-world {height:clamp(136px,40vw,156px);}
   .world-globe {width:clamp(84px,24vw,108px);top:8px;}
   .world-services { gap:4px; width:100%; max-width:100%; padding:6px 0 0; }
