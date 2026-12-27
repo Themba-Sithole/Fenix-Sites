@@ -5,7 +5,6 @@ import { submitInquiry } from '../hooks/useInquiries'
 import { deliverContact } from '../lib/deliverContact'
 import { brand, mailto, telHref } from '../lib/brand'
 import { PrivacyPage, TermsPage } from './LegalPages'
-import { PhoenixWorld } from './PhoenixWorld'
 import { PhoenixCompanion } from './PhoenixCompanion'
 import { PhoenixChat } from './PhoenixChat'
 import { NationalPage } from './NationalPage'
@@ -281,6 +280,12 @@ function ProjectModal({ project, close }: { project: Project; close: () => void 
   )
 }
 
+const heroServices = [
+  { index: '01', name: 'Web design', detail: 'Business websites', to: '/website-design-cape-town' },
+  { index: '02', name: 'Digital marketing', detail: 'Campaigns that travel', to: '/digital-marketing-cape-town' },
+  { index: '03', name: 'Software', detail: 'Tools people can use', to: '/software-development-cape-town' },
+]
+
 function Hero() {
   return (
     <section className="hero">
@@ -296,14 +301,19 @@ function Hero() {
           </div>
         </div>
         <div className="hero-sculpture">
-          <PhoenixWorld />
           <div className="phoenix-stage-grid" aria-hidden="true" />
-          <div className="phoenix-orbit phoenix-orbit--outer" aria-hidden="true" />
-          <div className="phoenix-orbit phoenix-orbit--inner" aria-hidden="true" />
           <PhoenixCompanion />
-          <div className="phoenix-stage-caption"><span>01 / THE PHOENIX</span><span><i /> TAP TO IGNITE</span></div>
         </div>
       </div>
+      <nav className="hero-services" aria-label="Explore Fenix services">
+        {heroServices.map((service) => (
+          <Link to={service.to} key={service.to}>
+            <span>{service.index}</span>
+            <strong>{service.name}</strong>
+            <small>{service.detail}</small>
+          </Link>
+        ))}
+      </nav>
       <div className="hero-foot"><a href="#capabilities"><span>↓</span> Scroll to explore</a><div>WEB DESIGN <b>+</b> SOFTWARE <b>+</b> MARKETING</div><span>FENIX / STUDIO</span></div>
     </section>
   )
